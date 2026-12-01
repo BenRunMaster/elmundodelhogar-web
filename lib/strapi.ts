@@ -2,11 +2,13 @@ export type Media = { url?: string | null; alternativeText?: string | null; data
 export type Relation<T> = T | { data?: T | null } | null;
 export type Category = { documentId?: string; nombre?: string; descripcion?: string; iconoImagen?: Relation<Media> };
 export type Brand = { documentId?: string; nombre?: string; logo?: Relation<Media> };
-export type Product = { documentId?: string; nombre?: string; categoria?: Relation<Category>; marca?: Relation<Brand>; imagenPrincipal?: Relation<Media> };
+export type DescriptionBlock = { type?: string; children?: { text?: string }[] };
+export type Product = { documentId?: string; nombre?: string; codigoInterno?: string; descripcion?: DescriptionBlock[]; caracteristicas?: { nombre?: string; valor?: string }[]; categoria?: Relation<Category>; marca?: Relation<Brand>; imagenPrincipal?: Relation<Media>; galeria?: Relation<Media>[] | { data?: Media[] }; precio?: number | string; mostrarPrecio?: boolean; disponibilidad?: 'Disponible' | 'Consultar en tienda'; activo?: boolean; destacado?: boolean };
 export type Banner = { titulo?: string; imagen?: Relation<Media>; enlaceDestino?: string };
-export type Branch = { documentId?: string; nombre?: string; ciudad?: string; direccion?: string; latitud?: number; longitud?: number; diasAtencion?: string; horaApertura?: string; horaCierre?: string };
-export type Business = { nombre?: string; direccion?: string; descripcion?: string; telefono?: string; correoContacto?: string; horarioAtencion?: string; whatsapp?: string; textoPrincipal?: string; textoSecundario?: string; redesSociales?: { nombre?: string; url?: string; activo?: boolean }[] };
+export type Branch = { documentId?: string; nombre?: string; ciudad?: string; telefono?: string; direccion?: string; latitud?: number; longitud?: number; diasAtencion?: string; horaApertura?: string; horaCierre?: string };
+export type Business = { nombre?: string; eslogan?: string; logo?: Relation<Media>; imagenInstitucional?: Relation<Media>; textoPrincipal?: string; textoSecundario?: string; direccion?: string; descripcion?: string; telefono?: string; correoContacto?: string; horarioAtencion?: string; whatsapp?: string; redesSociales?: { nombre?: string; url?: string; activo?: boolean }[] };
 export type HomeData = { banners: Banner[]; categorias: Category[]; productos: Product[]; marcas: Brand[]; sucursales: Branch[] };
+export type CatalogResult = { productos: Product[]; categorias: Category[]; marcas: Brand[]; pagination: { page: number; pageSize: number; pageCount: number; total: number } };
 
 const apiBase = (process.env.STRAPI_API_URL || 'http://localhost:1337/api').replace(/\/+$/, '');
 
@@ -33,6 +35,46 @@ export async function loadHome() {
   };
 }
 
+export const publicApiBase = (process.env.NEXT_PUBLIC_STRAPI_API_URL || process.env.STRAPI_API_URL || 'http://localhost:1337/api').replace(/\/+$/, '');
+
+export async function loadContactContent() {
+  const [businessResponse, branchesResponse] = await Promise.all([
+    request<{ data?: Business }>('/negocio'),
+    request<{ data?: Branch[] }>('/sucursales?pagination[pageSize]=100'),
+  ]);
+  return { business: businessResponse?.data || null, branches: branchesResponse?.data || [] };
+}
+export async function loadProduct(documentId: string): Promise<Product | null> {
+  const response = await request<{ data?: Product }>(`/productos/${encodeURIComponent(documentId)}?populate[categoria]=true&populate[marca]=true&populate[imagenPrincipal]=true&populate[galeria]=true`);
+  return response?.data || null;
+}
+export async function loadCatalog(params: { q?: string; categoria?: string; marca?: string; sort?: string; page?: number } = {}): Promise<CatalogResult> {
+  const query = new URLSearchParams();
+  const term = params.q?.trim();
+  if (term) {
+    query.set('filters[$or][0][nombre][$containsi]', term);
+    query.set('filters[$or][1][codigoInterno][$containsi]', term);
+  }
+  if (params.categoria) query.set('filters[categoria][documentId][$eq]', params.categoria);
+  if (params.marca) query.set('filters[marca][documentId][$eq]', params.marca);
+  query.set('sort', params.sort || 'nombre:asc');
+  query.set('pagination[page]', String(params.page || 1));
+  query.set('pagination[pageSize]', '12');
+  query.set('populate[categoria]', 'true');
+  query.set('populate[marca]', 'true');
+  query.set('populate[imagenPrincipal]', 'true');
+  const [productsResponse, categoriesResponse, brandsResponse] = await Promise.all([
+    request<{ data?: Product[]; meta?: { pagination?: CatalogResult['pagination'] } }>(`/productos?${query.toString()}`),
+    request<{ data?: Category[] }>('/categorias?pagination[pageSize]=100&populate[iconoImagen]=true'),
+    request<{ data?: Brand[] }>('/marcas?pagination[pageSize]=100&populate[logo]=true'),
+  ]);
+  return {
+    productos: productsResponse?.data || [],
+    categorias: categoriesResponse?.data || [],
+    marcas: brandsResponse?.data || [],
+    pagination: productsResponse?.meta?.pagination || { page: 1, pageSize: 12, pageCount: 0, total: 0 },
+  };
+}
 export function unwrap<T>(value: Relation<T> | Media | undefined): T | null {
   if (!value || typeof value !== 'object') return null;
   if ('data' in value) return (value.data as T | null | undefined) || null;

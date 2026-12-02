@@ -8,6 +8,8 @@ import { imageUrl, loadProduct, loadContactContent, unwrap, whatsappUrl, type De
 
 type Props = { params: Promise<{ documentId: string }> };
 
+export const instant = false;
+
 function mediaList(product: Product) {
   const primary = imageUrl(unwrap(product.imagenPrincipal));
   const galleryValue = product.galeria;

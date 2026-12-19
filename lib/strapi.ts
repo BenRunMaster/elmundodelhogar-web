@@ -1,6 +1,6 @@
 export type Media = { url?: string | null; alternativeText?: string | null; data?: Media | null } | null;
 export type Relation<T> = T | { data?: T | null } | null;
-export type Category = { documentId?: string; nombre?: string; descripcion?: string; iconoImagen?: Relation<Media> };
+export type Category = { documentId?: string; nombre?: string; descripcion?: string; icono?: string; iconoImagen?: Relation<Media> };
 export type Brand = { documentId?: string; nombre?: string; logo?: Relation<Media> };
 export type DescriptionBlock = { type?: string; children?: { text?: string }[] };
 export type Product = { documentId?: string; nombre?: string; codigoInterno?: string; descripcion?: DescriptionBlock[]; caracteristicas?: { nombre?: string; valor?: string }[]; categoria?: Relation<Category>; marca?: Relation<Brand>; imagenPrincipal?: Relation<Media>; galeria?: Relation<Media>[] | { data?: Media[] }; precio?: number | string; mostrarPrecio?: boolean; disponibilidad?: 'Disponible' | 'Consultar en tienda'; activo?: boolean; destacado?: boolean };
@@ -22,7 +22,7 @@ async function request<T>(path: string): Promise<T | null> {
 
 export async function loadHome() {
   const [homeResponse, businessResponse] = await Promise.all([
-    request<{ data?: Partial<HomeData> }>('/public/inicio?limiteBanners=5&limiteCategorias=6&limiteProductos=4&limiteMarcas=6&limiteSucursales=3'),
+    request<{ data?: Partial<HomeData> }>('/public/inicio?limiteBanners=5&limiteCategorias=8&limiteProductos=4&limiteMarcas=6&limiteSucursales=3'),
     request<{ data?: Business }>('/negocio'),
   ]);
   const data = homeResponse?.data || {};

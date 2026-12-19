@@ -34,7 +34,7 @@ export default function ContactForm() {
         throw new Error(result?.error?.message || 'No pudimos enviar tu mensaje. Inténtalo de nuevo.');
       }
       form.reset();
-      setState({ kind: 'success', message: 'Recibimos tu mensaje. Nos pondremos en contacto contigo pronto.' });
+      setState({ kind: 'success', message: 'Tu mensaje se envió correctamente al equipo de El Mundo del Hogar.' });
     } catch (error) {
       setState({ kind: 'error', message: error instanceof Error ? error.message : 'No pudimos enviar tu mensaje. Inténtalo de nuevo.' });
     } finally {

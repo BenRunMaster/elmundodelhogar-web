@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PublicFooter, PublicHeader } from '@/components/site-chrome';
 import { ProductGallery } from '@/components/product-gallery';
+import { DEFAULT_SITE_CONTACT } from '@/lib/site-contact';
 import { imageUrl, loadProduct, loadContactContent, unwrap, whatsappUrl, type DescriptionBlock, type Media, type Product } from '@/lib/strapi';
 
 type Props = { params: Promise<{ documentId: string }> };
@@ -30,7 +31,7 @@ function ProductDetail({ product, business }: { product: Product; business: Awai
   const category = unwrap(product.categoria);
   const brand = unwrap(product.marca);
   const description = richText(product.descripcion);
-  const phone = business?.whatsapp || business?.telefono;
+  const phone = business?.whatsapp || business?.telefono || DEFAULT_SITE_CONTACT.whatsapp;
   const baseWhatsApp = whatsappUrl(phone);
   const message = `Hola, me interesa ${product.nombre || 'este producto'} (código ${product.codigoInterno || 'por confirmar'}). ¿Está disponible?`;
   const whatsapp = baseWhatsApp ? `${baseWhatsApp}?text=${encodeURIComponent(message)}` : null;
@@ -49,9 +50,9 @@ function ProductDetail({ product, business }: { product: Product; business: Awai
           <section className="product-info-column">
             <div className="product-heading"><span className="product-kicker">{product.destacado ? 'DESTACADO' : 'EL MUNDO DEL HOGAR'}</span><h1>{product.nombre}</h1><p className="product-code">Código: <b>{product.codigoInterno || 'Por confirmar'}</b></p><div className="product-tags">{brand?.nombre && <span>Marca <b>{brand.nombre}</b></span>}{category?.nombre && <span>Categoría <b>{category.nombre}</b></span>}</div>{price && <p className="product-price">{price}</p>}</div>
             <div className="product-info-lower">
-              <div className="product-description"><div className="detail-section-title"><span>01.</span><h2>Descripción</h2></div>{description.length ? description.map((paragraph, index) => <p key={index}>{paragraph}</p>) : <p>Consulta con nuestro equipo para conocer más detalles de este producto.</p>}{features.length > 0 && <ul className="product-features">{features.map((feature, index) => <li key={`${feature.nombre}-${index}`}><span>✓</span><b>{feature.nombre}</b>{feature.valor && <span className="feature-value">{feature.valor}</span>}</li>)}</ul>}</div>
+              <div className="product-description"><div className="detail-section-title"><h2>Descripción</h2></div>{description.length ? description.map((paragraph, index) => <p key={index}>{paragraph}</p>) : <p>Consulta con nuestro equipo para conocer más detalles de este producto.</p>}{features.length > 0 && <ul className="product-features">{features.map((feature, index) => <li key={`${feature.nombre}-${index}`}><span>✓</span><b>{feature.nombre}</b>{feature.valor && <span className="feature-value">{feature.valor}</span>}</li>)}</ul>}</div>
               <aside className="product-side-info">
-                <section className="availability-card"><div className="availability-heading"><div className="detail-section-title"><span>02.</span><h2>Disponibilidad</h2></div><span className={`availability-pill ${availability === 'Disponible' ? 'is-available' : 'is-consult'}`}><i/>{availability}</span></div><p>También puedes consultar en nuestras sucursales.</p>{whatsapp ? <a className="product-whatsapp-button" href={whatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon/> Consultar por WhatsApp</a> : <p className="whatsapp-missing">El contacto por WhatsApp estará disponible próximamente.</p>}<small>Se abrirá WhatsApp con un mensaje listo para consultar por este producto.</small></section>
+                <section className="availability-card"><div className="availability-heading"><div className="detail-section-title"><h2>Disponibilidad</h2></div><span className={`availability-pill ${availability === 'Disponible' ? 'is-available' : 'is-consult'}`}><i/>{availability}</span></div><p>También puedes consultar en nuestras sucursales.</p>{whatsapp ? <a className="product-whatsapp-button" href={whatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon/> Consultar por WhatsApp</a> : <p className="whatsapp-missing">El contacto por WhatsApp estará disponible próximamente.</p>}</section>
                 <div className="product-benefits"><article><span><BenefitIcon kind="warranty"/></span><div><h3>Garantía oficial</h3><p>Producto con garantía.</p></div></article><article><span><BenefitIcon kind="payment"/></span><div><h3>Múltiples formas de pago</h3><p>Tarjetas de crédito, débito y más.</p></div></article><article><span><BenefitIcon kind="store"/></span><div><h3>Disponible en sucursales</h3><p>Consulta la disponibilidad.</p></div></article></div>
               </aside>
             </div>

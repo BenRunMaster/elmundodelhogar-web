@@ -12,5 +12,5 @@ export default async function CategoriasPage({ searchParams }: { searchParams: P
   if (q) query.set('q', q);
   const response = await panelRequest(`/admin/categorias?${query}`);
   const result = response.ok ? await response.json() : { data: [], meta: { pagination: { page: 1, pageSize: 10, pageCount: 0, total: 0 } } };
-  return <CatalogList kind="categorias" title="Categorías" description="Organizá las familias de productos del catálogo." data={result.data || []} pagination={result.meta?.pagination} status={status} q={q}/>;
+  return <CatalogList kind="categorias" title="Categorías" description="Organizá las familias de productos del catálogo." data={result.data || []} pagination={result.meta?.pagination} status={status} q={q} saved={params.guardado === '1'}/>;
 }

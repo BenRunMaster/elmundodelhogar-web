@@ -1,7 +1,15 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
-import { saveCatalogAction } from '@/app/panel/catalog-actions';
+import { useActionState, useEffect, useState, type ChangeEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { saveCatalogAction, saveProductCatalogAction, type ProductSaveState } from '@/app/panel/catalog-actions';
 import { imageUrl, unwrap, type Media, type Product, type Relation } from '@/lib/strapi';
+import { PanelIcon } from '@/components/panel-shell';
+import { SearchableSelect } from '@/components/searchable-select';
+import { PanelFeedback } from '@/components/panel-feedback';
+import Swal from 'sweetalert2';
 
 type Option = { documentId: string; nombre: string };
 type CatalogMedia = NonNullable<Media> & { id?: number };
@@ -12,30 +20,144 @@ export type CatalogEntry = Pick<Product, 'documentId' | 'nombre' | 'codigoIntern
   logo?: Relation<CatalogMedia>;
 };
 
-export function CatalogForm({ kind, entry, categories = [], brands = [] }: { kind: 'productos' | 'categorias' | 'marcas'; entry: CatalogEntry | null; categories?: Option[]; brands?: Option[] }) {
+export function CatalogForm({ kind, entry, categories = [], brands = [], status = 'draft', errorMessage = '' }: { kind: 'productos' | 'categorias' | 'marcas'; entry: CatalogEntry | null; categories?: Option[]; brands?: Option[]; status?: 'draft' | 'published'; errorMessage?: string }) {
+  const router = useRouter();
+  const [saveState, productAction, isSaving] = useActionState<ProductSaveState, FormData>(saveProductCatalogAction, null);
   const singular = kind === 'productos' ? 'producto' : kind === 'categorias' ? 'categoría' : 'marca';
-  const features = Array.isArray(entry?.caracteristicas) ? entry.caracteristicas.map((item: { nombre?: string; valor?: string }) => `${item.nombre || ''}${item.valor ? ` | ${item.valor}` : ''}`).join('\n') : '';
+  const initialFeatures = Array.isArray(entry?.caracteristicas) ? entry.caracteristicas.map((item: { nombre?: string; valor?: string }) => ({ nombre: item.nombre || '', valor: item.valor || '' })) : [];
   const description = kind === 'productos' && Array.isArray(entry?.descripcion) ? entry.descripcion.flatMap((block) => block.children || []).map((child) => child.text || '').join('') : typeof entry?.descripcion === 'string' ? entry.descripcion : '';
   const currentCover = imageUrl(entry?.imagenPrincipal);
   const currentLogo = imageUrl(kind === 'marcas' ? entry?.logo : entry?.iconoImagen);
   const galleryValue = entry?.galeria;
   const currentGallery = (Array.isArray(galleryValue) ? galleryValue : galleryValue && 'data' in galleryValue ? galleryValue.data || [] : []).map((media) => unwrap<CatalogMedia>(media)).filter((media): media is CatalogMedia => Boolean(media));
+  const currentBrand = entry?.marca as Option | null;
+  const [coverPreview, setCoverPreview] = useState<string | null>(currentCover);
+  const [keptGalleryIds, setKeptGalleryIds] = useState<number[]>(currentGallery.map((image) => image.id).filter((id): id is number => typeof id === 'number'));
+  const [newGalleryPreviews, setNewGalleryPreviews] = useState<string[]>([]);
+  const [featureRows, setFeatureRows] = useState<{ nombre: string; valor: string }[]>(initialFeatures.length ? initialFeatures : [{ nombre: '', valor: '' }]);
+  const [previewName, setPreviewName] = useState(entry?.nombre || '');
+  const [descriptionText, setDescriptionText] = useState(description);
+  const [previewBrand, setPreviewBrand] = useState(currentBrand?.nombre || '');
+  const [previewPrice, setPreviewPrice] = useState(String(entry?.precio ?? ''));
+  const [availability, setAvailability] = useState(entry?.disponibilidad || 'Disponible');
+  const [active, setActive] = useState(entry?.activo ?? true);
+  const [showPrice, setShowPrice] = useState(entry?.mostrarPrecio ?? true);
+  const [featured, setFeatured] = useState(entry?.destacado ?? false);
+  useEffect(() => {
+    if (!saveState) return;
+    if (saveState.ok) {
+      void Swal.fire({
+        icon: 'success', title: 'Producto guardado correctamente', confirmButtonText: 'Entendido',
+        buttonsStyling: false, customClass: { popup: 'panel-swal-popup', title: 'panel-swal-title', confirmButton: 'panel-swal-confirm' },
+      }).then(() => router.push(`/panel/productos?status=${status}`));
+    } else {
+      void Swal.fire({
+        icon: 'error', title: 'No se pudo guardar', text: saveState.message || 'Ocurrió un error inesperado al guardar.', confirmButtonText: 'Entendido',
+        buttonsStyling: false, customClass: { popup: 'panel-swal-popup panel-swal-error', title: 'panel-swal-title', htmlContainer: 'panel-swal-content', confirmButton: 'panel-swal-confirm' },
+      });
+    }
+  }, [saveState, router, status]);
+  const onCoverSelected = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    if (file) setCoverPreview(URL.createObjectURL(file));
+  };
+  const onGallerySelected = (event: ChangeEvent<HTMLInputElement>) => {
+    setNewGalleryPreviews(Array.from(event.currentTarget.files || []).map((file) => URL.createObjectURL(file)));
+  };
+  const updateFeature = (index: number, field: 'nombre' | 'valor', value: string) => {
+    setFeatureRows((rows) => rows.map((row, rowIndex) => rowIndex === index ? { ...row, [field]: value } : row));
+  };
+  if (kind === 'productos') {
+    return <div className="panel-catalog-page panel-product-editor-page">
+      <PanelFeedback show={Boolean(errorMessage)} message={errorMessage} variant="error"/>
+      <Link className="panel-catalog-back" href={`/panel/${kind}`}>← Volver a productos</Link>
+      <div className="panel-page-heading panel-catalog-heading product-editor-heading">
+        <div><span>CATÁLOGO</span><h1>{entry ? 'Editar producto' : 'Nuevo producto'}</h1><p>{entry ? 'Actualizá la información y presentación de este producto.' : 'Creá un nuevo producto para tu catálogo.'}</p></div>
+        <div><Link className="panel-catalog-secondary" href={`/panel/${kind}`}>Cancelar</Link><button className="panel-catalog-primary" type="submit" form="catalog-product-form" disabled={isSaving}>{isSaving ? 'Guardando…' : 'Guardar producto'}</button></div>
+      </div>
+      <form action={productAction} className="product-editor-form" id="catalog-product-form">
+        <input type="hidden" name="kind" value={kind}/><input type="hidden" name="status" value={status}/>{entry?.documentId && <input type="hidden" name="documentId" value={entry.documentId}/>}
+        <div className="product-editor-main">
+          <section className="panel-product-card product-info-card">
+            <h2>Información del producto</h2>
+            <label>Nombre del producto * (máx. 160)<input required minLength={2} maxLength={160} name="nombre" value={previewName} onChange={(event) => setPreviewName(event.currentTarget.value)} placeholder="Nombre del producto"/><small className="product-char-count">{previewName.length}/160</small></label>
+            <div className="panel-catalog-two">
+              <label>Código interno *<input required minLength={2} name="codigoInterno" defaultValue={entry?.codigoInterno || ''} placeholder="Ej. REF-SAM-14P"/></label>
+              <SearchableSelect name="categoria" label="Categoría *" placeholder="Escribí para buscar…" options={categories} defaultValue={(entry?.categoria as Option | null)?.documentId || ''} required/>
+            </div>
+            <div className="panel-catalog-two">
+              <SearchableSelect name="marca" label="Marca *" placeholder="Escribí para buscar…" options={brands} defaultValue={currentBrand?.documentId || ''} required onSelect={(option) => setPreviewBrand(option?.nombre || '')}/>
+              <label>Precio<input type="number" name="precio" min="0" step="0.01" value={previewPrice} onChange={(event) => setPreviewPrice(event.currentTarget.value)} placeholder="0.00"/></label>
+            </div>
+            <label>Descripción (máx. 2,000)<textarea name="descripcion" rows={4} maxLength={2000} value={descriptionText} onChange={(event) => setDescriptionText(event.currentTarget.value)} placeholder="Describí las características principales del producto…"/><small className="product-char-count">{descriptionText.length}/2,000</small></label>
+          </section>
+
+          <section className="panel-product-card product-images-card">
+            <div className="panel-product-card-heading"><div><h2>Imágenes</h2><p>Agregá las fotos del producto.</p></div></div>
+            <div className="product-image-picker-row">
+              <div className="product-cover-preview">{coverPreview ? <Image src={coverPreview} alt="Vista previa de imagen principal" width={240} height={190} unoptimized/> : <div className="product-image-empty"><PanelIcon name="banner"/><span>Imagen principal</span></div>}</div>
+              <label className="product-file-button"><PanelIcon name="banner"/><span>{currentCover ? 'Cambiar imagen principal' : 'Elegir imagen principal'}</span><input type="file" name="imagenPrincipal" accept="image/*" onChange={onCoverSelected}/></label>
+            </div>
+            <small className="product-image-help">Al elegir una nueva imagen principal, reemplazará a la actual cuando guardes.</small>
+            <div className="product-gallery-heading"><b>Galería de imágenes</b><span>Elegí qué fotos conservar (hasta 4).</span></div>
+            <div className="product-gallery-grid">
+              {currentGallery.map((image) => { const src = imageUrl(image); const kept = keptGalleryIds.includes(image.id || -1); return <div className={`product-gallery-thumb ${kept ? '' : 'is-removed'}`} key={image.id}>{src && <Image src={src} alt={image.alternativeText || 'Imagen de galería'} width={90} height={80} unoptimized/>}<span>{kept ? 'Se conserva' : 'Se quitará'}</span>{kept && <input type="hidden" name="galeriaActual" value={image.id}/>}<button className="product-gallery-toggle" type="button" onClick={() => setKeptGalleryIds((ids) => kept ? ids.filter((id) => id !== image.id) : [...ids, image.id!])}>{kept ? 'Quitar' : 'Restaurar'}</button></div>; })}
+              {newGalleryPreviews.map((src, index) => <span className="product-gallery-thumb is-new" key={`${src}-${index}`}><Image src={src} alt={`Nueva imagen ${index + 1}`} width={90} height={80} unoptimized/><span>Nueva</span></span>)}
+              <label className="product-gallery-add"><span>＋</span><small>Agregar fotos</small><input type="file" name="galeria" accept="image/*" multiple onChange={onGallerySelected}/></label>
+            </div>
+            <small className="panel-catalog-muted">JPG, PNG o WebP; máximo 10 MB por archivo.</small>
+          </section>
+
+          <section className="panel-product-card product-features-card">
+            <h2>Características</h2><p>Agregá las principales ventajas del producto.</p>
+            <div className="product-feature-list">{featureRows.map((value, index) => <div className="product-feature-row" key={index}>
+              <span className="product-feature-grip" aria-hidden="true">⠿</span><div className="product-feature-fields">
+                <label>Característica (máx. 80)<input aria-label={`Nombre de la característica ${index + 1}`} name="caracteristicaNombre" maxLength={80} value={value.nombre} onChange={(event) => updateFeature(index, 'nombre', event.currentTarget.value)} placeholder="Ej. Modelo" required={Boolean(value.nombre.trim() || value.valor.trim())}/><small>{value.nombre.length}/80</small></label>
+                <label>Valor (máx. 160)<input aria-label={`Valor de la característica ${index + 1}`} name="caracteristicaValor" maxLength={160} value={value.valor} onChange={(event) => updateFeature(index, 'valor', event.currentTarget.value)} placeholder="Ej. U8000F" required={Boolean(value.nombre.trim() || value.valor.trim())}/><small>{value.valor.length}/160</small></label>
+              </div><button type="button" aria-label={`Eliminar característica ${index + 1}`} onClick={() => setFeatureRows((rows) => rows.filter((_, rowIndex) => rowIndex !== index))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 14h11l1-14M9 7V4h6v3"/></svg></button>
+            </div>)}</div>
+            <button className="product-add-feature" type="button" onClick={() => setFeatureRows((rows) => [...rows, { nombre: '', valor: '' }])}>＋ Agregar característica</button>
+          </section>
+
+          <section className="panel-product-card product-visibility-card">
+            <h2>Disponibilidad y visibilidad</h2><p>Definí si el producto está disponible y dónde se mostrará.</p>
+            <div className="product-availability-options">
+              <label className={availability === 'Disponible' ? 'is-selected' : ''}><input type="radio" name="disponibilidad" value="Disponible" checked={availability === 'Disponible'} onChange={() => setAvailability('Disponible')}/><span><b>Disponible</b><small>Listo para la venta</small></span></label>
+              <label className={availability === 'Consultar en tienda' ? 'is-selected' : ''}><input type="radio" name="disponibilidad" value="Consultar en tienda" checked={availability === 'Consultar en tienda'} onChange={() => setAvailability('Consultar en tienda')}/><span><b>Consultar en tienda</b><small>Disponible en sucursales</small></span></label>
+            </div>
+            <div className="product-switch-list">
+              <label className="product-switch"><input type="checkbox" name="activo" checked={active} onChange={(event) => setActive(event.currentTarget.checked)}/><i/><span><b>Producto activo</b><small>Se mostrará en el catálogo.</small></span></label>
+              <label className="product-switch"><input type="checkbox" name="mostrarPrecio" checked={showPrice} onChange={(event) => setShowPrice(event.currentTarget.checked)}/><i/><span><b>Mostrar precio al público</b><small>El precio aparece en el catálogo.</small></span></label>
+              <label className="product-switch"><input type="hidden" name="destacado" value={featured ? 'true' : 'false'}/><input type="checkbox" checked={featured} onChange={(event) => setFeatured(event.currentTarget.checked)}/><i/><span><b>Mostrar en página de inicio</b><small>Destacar este producto en la portada.</small></span></label>
+            </div>
+          </section>
+        </div>
+
+        <aside className="panel-product-preview-card"><h2>Vista previa rápida</h2><p>Así se verá tu producto en la tienda.</p>
+          <div className="panel-product-preview-item">
+            <div className="panel-product-preview-image">{coverPreview ? <Image src={coverPreview} alt="" width={300} height={220} unoptimized/> : <div><PanelIcon name="product"/><span>Imagen del producto</span></div>}</div>
+            <strong>{previewName || 'Nombre del producto'}</strong><span className="panel-product-preview-brand">{previewBrand || 'Marca'}</span>
+            {showPrice && <b className="panel-product-preview-price">{previewPrice ? `$ ${Number(previewPrice).toFixed(2)}` : 'Precio'}</b>}
+            <span className={`panel-product-preview-availability ${availability === 'Disponible' ? 'is-available' : ''}`}>{availability === 'Disponible' ? 'Disponible' : 'Consultar en tienda'}</span>
+          </div>
+          <div className="product-preview-note"><PanelIcon name="info"/><span>{featured ? 'Este producto se mostrará también en la página de inicio.' : 'La vista previa se actualizará mientras completás los datos.'}</span></div>
+        </aside>
+      </form>
+    </div>;
+  }
+
   return <div className="panel-catalog-page">
-    <Link className="panel-catalog-back" href={`/panel/${kind}`}>← Volver a {kind}</Link>
-    <div className="panel-page-heading"><span>CATÁLOGO</span><h1>{entry ? 'Editar' : 'Nuevo'} {singular}</h1><p>Completá los datos del registro. El contenido nuevo se guardará como borrador.</p></div>
+    <Link className="panel-catalog-back" href={`/panel/${kind}`}>? Volver a {kind}</Link>
+    <div className="panel-page-heading"><span>CAT?LOGO</span><h1>{entry ? 'Editar' : 'Nueva'} {singular}</h1><p>Complet? los datos del registro. El contenido nuevo se guardar? como borrador.</p></div>
     <form action={saveCatalogAction} className="panel-catalog-form">
       <input type="hidden" name="kind" value={kind}/>{entry?.documentId && <input type="hidden" name="documentId" value={entry.documentId}/>}
-      <section className="panel-catalog-card"><h2>Información {kind === 'productos' ? 'del producto' : `de la ${singular}`}</h2>
+      <section className="panel-catalog-card"><h2>{kind === 'marcas' ? 'Informaci?n de la marca' : 'Informaci?n de la categor?a'}</h2>
         <label>Nombre *<input required minLength={2} name="nombre" defaultValue={entry?.nombre || ''}/></label>
-        {kind === 'productos' && <><label>Código interno *<input required minLength={2} name="codigoInterno" defaultValue={entry?.codigoInterno || ''}/></label><div className="panel-catalog-two"><label>Categoría *<select required name="categoria" defaultValue={(entry?.categoria as Option | null)?.documentId || ''}><option value="">Seleccioná una categoría</option>{categories.map((x) => <option key={x.documentId} value={x.documentId}>{x.nombre}</option>)}</select></label><label>Marca *<select required name="marca" defaultValue={(entry?.marca as Option | null)?.documentId || ''}><option value="">Seleccioná una marca</option>{brands.map((x) => <option key={x.documentId} value={x.documentId}>{x.nombre}</option>)}</select></label></div><div className="panel-catalog-two"><label>Precio<input type="number" name="precio" min="0" step="0.01" defaultValue={entry?.precio ?? ''}/></label><label>Disponibilidad<select name="disponibilidad" defaultValue={entry?.disponibilidad || 'Disponible'}><option>Disponible</option><option>Consultar en tienda</option></select></label></div></>}
-        {kind === 'categorias' && <label>Ícono (nombre o clase opcional)<input name="icono" defaultValue={entry?.icono || ''}/></label>}
-        <label>Descripción<textarea name="descripcion" rows={kind === 'productos' ? 5 : 4} defaultValue={description}/></label>
-        {kind === 'productos' && <label>Características (una por línea; podés separar nombre y valor con |)<textarea name="caracteristicas" rows={5} defaultValue={features} placeholder={'Ahorro de energía | Sí\nCapacidad | 14 pies'}/></label>}
+        {kind === 'categorias' && <label>?cono (nombre o clase opcional)<input name="icono" defaultValue={entry?.icono || ''}/></label>}
+        <label>Descripci?n<textarea name="descripcion" rows={4} defaultValue={description}/></label>
       </section>
-      {kind === 'productos' && <section className="panel-catalog-card"><h2>Imágenes del producto</h2>{currentCover && <Image className="panel-catalog-cover-preview" src={currentCover} alt="Imagen principal actual" width={660} height={500} unoptimized/>}<label>Imagen principal<input type="file" name="imagenPrincipal" accept="image/*"/></label><label>Galería (hasta cuatro adicionales)<input type="file" name="galeria" accept="image/*" multiple/></label>{currentGallery.length > 0 && <><input type="hidden" name="tieneGaleriaActual" value="true"/><div className="panel-catalog-gallery-current">{currentGallery.map((image) => { const src = imageUrl(image); return <label key={image.id}><input type="checkbox" name="galeriaActual" value={image.id} defaultChecked/><Image src={src || ''} alt={image.alternativeText || 'Imagen de galería'} width={66} height={66} unoptimized/><span>Conservar</span></label>})}</div></>}<small className="panel-catalog-muted">JPG, PNG o WebP; máximo 10 MB por archivo. Las imágenes se guardan en el Media Library.</small></section>}
-      {kind !== 'productos' && <section className="panel-catalog-card"><h2>{kind === 'marcas' ? 'Logo de la marca' : 'Ícono de categoría'}</h2>{currentLogo && <Image className="panel-catalog-logo-preview" src={currentLogo} alt="Imagen actual" width={360} height={200} unoptimized/>}<label>Seleccionar imagen<input type="file" name={kind === 'marcas' ? 'logo' : 'iconoImagen'} accept="image/*"/></label><small className="panel-catalog-muted">JPG, PNG o WebP; máximo 10 MB.</small></section>}
-      <section className="panel-catalog-card"><h2>Estado y publicación</h2><label className="panel-catalog-check"><input type="checkbox" name="activo" defaultChecked={entry?.activo ?? true}/> Registro activo y visible en el catálogo</label>
-        {kind === 'productos' && <><label className="panel-catalog-check"><input type="checkbox" name="mostrarPrecio" defaultChecked={entry?.mostrarPrecio ?? true}/> Mostrar precio al público</label><label className="panel-catalog-check"><input type="checkbox" name="destacado" defaultChecked={entry?.destacado ?? false}/> Mostrar como destacado en inicio</label></>}
+      <section className="panel-catalog-card"><h2>{kind === 'marcas' ? 'Logo de la marca' : '?cono de categor?a'}</h2>{currentLogo && <Image className="panel-catalog-logo-preview" src={currentLogo} alt="Imagen actual" width={360} height={200} unoptimized/>}<label>Seleccionar imagen<input type="file" name={kind === 'marcas' ? 'logo' : 'iconoImagen'} accept="image/*"/></label><small className="panel-catalog-muted">JPG, PNG o WebP; m?ximo 10 MB.</small></section>
+      <section className="panel-catalog-card"><h2>Estado y publicaci?n</h2><label className="panel-catalog-check"><input type="checkbox" name="activo" defaultChecked={entry?.activo ?? true}/> Registro activo y visible en el cat?logo</label>
         <div className="panel-catalog-form-actions"><Link className="panel-catalog-secondary" href={`/panel/${kind}`}>Cancelar</Link><button className="panel-catalog-primary" type="submit">Guardar {singular}</button></div>
       </section>
     </form>

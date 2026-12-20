@@ -12,5 +12,5 @@ export default async function MarcasPage({ searchParams }: { searchParams: Promi
   if (q) query.set('q', q);
   const response = await panelRequest(`/admin/marcas?${query}`);
   const result = response.ok ? await response.json() : { data: [], meta: { pagination: { page: 1, pageSize: 10, pageCount: 0, total: 0 } } };
-  return <CatalogList kind="marcas" title="Marcas" description="Administrá las marcas asociadas a los productos." data={result.data || []} pagination={result.meta?.pagination} status={status} q={q}/>;
+  return <CatalogList kind="marcas" title="Marcas" description="Administrá las marcas asociadas a los productos." data={result.data || []} pagination={result.meta?.pagination} status={status} q={q} saved={params.guardado === '1'}/>;
 }

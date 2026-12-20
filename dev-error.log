@@ -1,4 +1,229 @@
 npm notice run elmundodelhogar-web@0.1.0 dev
 npm notice run next dev
-Route /sucursales is rendering with server caches disabled. For this navigation, Component Metadata in React DevTools will not accurately reflect what is statically prerenderable and runtime prefetchable. See more info here: https://nextjs.org/docs/messages/cache-bypass-in-dev
-[browser] [lottie-react] this animation starts by itself and moves for more than five seconds, which needs a way to pause it whenever anything else shares the page (WCAG 2.2.2, level A). <LottieControls> is one; any pause affordance satisfies it.
+⚠ Slow filesystem detected. The benchmark took 332ms. If \\?\D:\Horas Sociales Esit\elmundodelhogar-web\.next\dev is a network drive, consider moving it to a local folder.
+See more: https://nextjs.org/docs/app/guides/local-development
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+Route /panel/productos is rendering with server caches disabled. For this navigation, Component Metadata in React DevTools will not accurately reflect what is statically prerenderable and runtime prefetchable. See more info here: https://nextjs.org/docs/messages/cache-bypass-in-dev
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+⚠ Fast Refresh had to perform a full reload when ./components/panel-shell.tsx changed. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+⨯ ./app/panel/(gestion)/productos/page.tsx:1:1
+Error: Module not found: Can't resolve '../catalog-list'
+[31m[1m>[0m [90m1 |[0m [36mimport[0m { [33mCatalogList[0m } [36mfrom[0m [32m'../catalog-list'[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m2 |[0m [36mimport[0m { panelRequest, requirePanelModule } [36mfrom[0m [32m'@/lib/panel-api'[0m;
+  [90m3 |[0m
+  [90m4 |[0m [36mtype[0m [33mQuery[0m = [33mRecord[0m<string, string | string[] | [36mundefined[0m>;
+
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./app/panel/(gestion)/productos/page.tsx:1:1
+Error: Module not found: Can't resolve '../catalog-list'
+[31m[1m>[0m [90m1 |[0m [36mimport[0m { [33mCatalogList[0m } [36mfrom[0m [32m'../catalog-list'[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m2 |[0m [36mimport[0m { panelRequest, requirePanelModule } [36mfrom[0m [32m'@/lib/panel-api'[0m;
+  [90m3 |[0m
+  [90m4 |[0m [36mtype[0m [33mQuery[0m = [33mRecord[0m<string, string | string[] | [36mundefined[0m>;
+
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+[browser] ./app/panel/(gestion)/productos/page.tsx:1:1
+Error: Module not found: Can't resolve '../catalog-list'
+> 1 | import { CatalogList } from '../catalog-list';
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  2 | import { panelRequest, requirePanelModule } from '@/lib/panel-api';
+  3 |
+  4 | type Query = Record<string, string | string[] | undefined>;
+
+https://nextjs.org/docs/messages/module-not-found 
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+Error: Route "/panel": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by adding a dynamic data access (e.g. `await connection()`) before this call
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Render the value on the client with `"use client"`
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at relativeTime (app\panel\(gestion)\page.tsx:33:64)
+    at eval (app\panel\(gestion)\page.tsx:107:48)
+    at Array.map (<anonymous>)
+    at PanelHomePage (app\panel\(gestion)\page.tsx:104:23)
+    at PanelHomePage (<anonymous>)
+  31 |
+  32 | function relativeTime(value: string) {
+> 33 |   const minutes = Math.round((new Date(value).getTime() - Date.now()) / 60_000);
+     |                                                                ^
+  34 |   const formatter = new Intl.RelativeTimeFormat('es-SV', { numeric: 'auto' });
+  35 |   if (Math.abs(minutes) < 60) return formatter.format(minutes, 'minute');
+  36 |   const hours = Math.round(minutes / 60);
+Error: Route "/panel": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by adding a dynamic data access (e.g. `await connection()`) before this call
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Render the value on the client with `"use client"`
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at relativeTime (app\panel\(gestion)\page.tsx:33:64)
+    at eval (app\panel\(gestion)\page.tsx:107:48)
+    at Array.map (<anonymous>)
+    at PanelHomePage (app\panel\(gestion)\page.tsx:104:23)
+    at PanelHomePage (<anonymous>)
+  31 |
+  32 | function relativeTime(value: string) {
+> 33 |   const minutes = Math.round((new Date(value).getTime() - Date.now()) / 60_000);
+     |                                                                ^
+  34 |   const formatter = new Intl.RelativeTimeFormat('es-SV', { numeric: 'auto' });
+  35 |   if (Math.abs(minutes) < 60) return formatter.format(minutes, 'minute');
+  36 |   const hours = Math.round(minutes / 60);
+Error: Route "/panel": Next.js encountered the unstable value `Date.now()` while prerendering.
+
+This value can change between renders, so it must be either prerendered or computed later.
+
+Ways to fix this:
+  - [dynamic] Render at request time by adding a dynamic data access (e.g. `await connection()`) before this call
+  - [cache] Prerender and cache the value with `"use cache"`
+  - [client] Render the value on the client with `"use client"`
+  - [measure] If the value is for telemetry, use a timing API such as `performance.now()`
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-current-time
+    at relativeTime (app\panel\(gestion)\page.tsx:33:64)
+    at eval (app\panel\(gestion)\page.tsx:107:48)
+    at Array.map (<anonymous>)
+    at PanelHomePage (app\panel\(gestion)\page.tsx:104:23)
+    at PanelHomePage (<anonymous>)
+  31 |
+  32 | function relativeTime(value: string) {
+> 33 |   const minutes = Math.round((new Date(value).getTime() - Date.now()) / 60_000);
+     |                                                                ^
+  34 |   const formatter = new Intl.RelativeTimeFormat('es-SV', { numeric: 'auto' });
+  35 |   if (Math.abs(minutes) < 60) return formatter.format(minutes, 'minute');
+  36 |   const hours = Math.round(minutes / 60);
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+⨯ ReferenceError: unwrap is not defined
+    at ProductCard (app\page.tsx:51:20)
+  49 | function Arrow() { return <span aria-hidden="true">→</span>; }
+  50 | function ProductCard({ product, fallback }: { product?: Product; fallback?: { name: string; category: string } }) {
+> 51 |   const category = unwrap<Category>(product?.categoria)?.nombre || fallback?.category || 'Producto';
+     |                    ^
+  52 |   const brand = unwrap(product?.marca)?.nombre?.trim();
+  53 |   const image = imageUrl(unwrap(product?.imagenPrincipal));
+  54 |   const href = product?.documentId ? `/productos/${product.documentId}` : '#productos'; {
+  digest: '3127108800'
+}
+⨯ ReferenceError: unwrap is not defined
+    at ProductCard (app\page.tsx:51:20)
+  49 | function Arrow() { return <span aria-hidden="true">→</span>; }
+  50 | function ProductCard({ product, fallback }: { product?: Product; fallback?: { name: string; category: string } }) {
+> 51 |   const category = unwrap<Category>(product?.categoria)?.nombre || fallback?.category || 'Producto';
+     |                    ^
+  52 |   const brand = unwrap(product?.marca)?.nombre?.trim();
+  53 |   const image = imageUrl(unwrap(product?.imagenPrincipal));
+  54 |   const href = product?.documentId ? `/productos/${product.documentId}` : '#productos'; {
+  digest: '3127108800'
+}
+⨯ ReferenceError: unwrap is not defined
+    at ProductCard (app\page.tsx:51:20)
+  49 | function Arrow() { return <span aria-hidden="true">→</span>; }
+  50 | function ProductCard({ product, fallback }: { product?: Product; fallback?: { name: string; category: string } }) {
+> 51 |   const category = unwrap<Category>(product?.categoria)?.nombre || fallback?.category || 'Producto';
+     |                    ^
+  52 |   const brand = unwrap(product?.marca)?.nombre?.trim();
+  53 |   const image = imageUrl(unwrap(product?.imagenPrincipal));
+  54 |   const href = product?.documentId ? `/productos/${product.documentId}` : '#productos'; {
+  digest: '3127108800'
+}
+⨯ ReferenceError: unwrap is not defined
+    at ProductCard (app\page.tsx:51:20)
+  49 | function Arrow() { return <span aria-hidden="true">→</span>; }
+  50 | function ProductCard({ product, fallback }: { product?: Product; fallback?: { name: string; category: string } }) {
+> 51 |   const category = unwrap<Category>(product?.categoria)?.nombre || fallback?.category || 'Producto';
+     |                    ^
+  52 |   const brand = unwrap(product?.marca)?.nombre?.trim();
+  53 |   const image = imageUrl(unwrap(product?.imagenPrincipal));
+  54 |   const href = product?.documentId ? `/productos/${product.documentId}` : '#productos'; {
+  digest: '3127108800'
+}
+⨯ ReferenceError: unwrap is not defined
+    at ProductCard (app\page.tsx:51:20)
+  49 | function Arrow() { return <span aria-hidden="true">→</span>; }
+  50 | function ProductCard({ product, fallback }: { product?: Product; fallback?: { name: string; category: string } }) {
+> 51 |   const category = unwrap<Category>(product?.categoria)?.nombre || fallback?.category || 'Producto';
+     |                    ^
+  52 |   const brand = unwrap(product?.marca)?.nombre?.trim();
+  53 |   const image = imageUrl(unwrap(product?.imagenPrincipal));
+  54 |   const href = product?.documentId ? `/productos/${product.documentId}` : '#productos'; {
+  digest: '3127108800'
+}
+⨯ ReferenceError: unwrap is not defined
+    at ProductCard (app\page.tsx:51:20)
+  49 | function Arrow() { return <span aria-hidden="true">→</span>; }
+  50 | function ProductCard({ product, fallback }: { product?: Product; fallback?: { name: string; category: string } }) {
+> 51 |   const category = unwrap<Category>(product?.categoria)?.nombre || fallback?.category || 'Producto';
+     |                    ^
+  52 |   const brand = unwrap(product?.marca)?.nombre?.trim();
+  53 |   const image = imageUrl(unwrap(product?.imagenPrincipal));
+  54 |   const href = product?.documentId ? `/productos/${product.documentId}` : '#productos'; {
+  digest: '3127108800'
+}
+⨯ ReferenceError: unwrap is not defined
+    at ProductCard (app\page.tsx:51:20)
+  49 | function Arrow() { return <span aria-hidden="true">→</span>; }
+  50 | function ProductCard({ product, fallback }: { product?: Product; fallback?: { name: string; category: string } }) {
+> 51 |   const category = unwrap<Category>(product?.categoria)?.nombre || fallback?.category || 'Producto';
+     |                    ^
+  52 |   const brand = unwrap(product?.marca)?.nombre?.trim();
+  53 |   const image = imageUrl(unwrap(product?.imagenPrincipal));
+  54 |   const href = product?.documentId ? `/productos/${product.documentId}` : '#productos'; {
+  digest: '3127108800'
+}
+⨯ ReferenceError: unwrap is not defined
+    at ProductCard (app\page.tsx:51:20)
+  49 | function Arrow() { return <span aria-hidden="true">→</span>; }
+  50 | function ProductCard({ product, fallback }: { product?: Product; fallback?: { name: string; category: string } }) {
+> 51 |   const category = unwrap<Category>(product?.categoria)?.nombre || fallback?.category || 'Producto';
+     |                    ^
+  52 |   const brand = unwrap(product?.marca)?.nombre?.trim();
+  53 |   const image = imageUrl(unwrap(product?.imagenPrincipal));
+  54 |   const href = product?.documentId ? `/productos/${product.documentId}` : '#productos'; {
+  digest: '3127108800'
+}
+[browser] Uncaught ReferenceError: unwrap is not defined
+    at ProductCard (app\page.tsx:51:20)
+    at Home (app\page.tsx:74:73)
+  49 | function Arrow() { return <span aria-hidden="true">→</span>; }
+  50 | function ProductCard({ product, fallback }: { product?: Product; fallback?: { name: string; category: string } }) {
+> 51 |   const category = unwrap<Category>(product?.categoria)?.nombre || fallback?.category || 'Producto';
+     |                    ^
+  52 |   const brand = unwrap(product?.marca)?.nombre?.trim();
+  53 |   const image = imageUrl(unwrap(product?.imagenPrincipal));
+  54 |   const href = product?.documentId ? `/productos/${product.documentId}` : '#productos';
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Image with src "http://localhost:1337/uploads/A_GRS_18_I220_CER_ca64358b57.jpg" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+Read more: https://nextjs.org/docs/app/api-reference/components/image#loading
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior

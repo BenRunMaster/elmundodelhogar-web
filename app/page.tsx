@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { imageUrl, loadHome, unwrap, whatsappUrl, type Category, type Product } from '@/lib/strapi';
+import { FeaturedProducts } from '@/components/featured-products';
+import { loadHome, whatsappUrl, type Category } from '@/lib/strapi';
 import { PublicFooter, PublicHeader } from '@/components/site-chrome';
 import { DEFAULT_SITE_CONTACT } from '@/lib/site-contact';
 
@@ -17,17 +17,8 @@ const categoriesFallback: Category[] = [
   { nombre: 'Cafeteras', icono: 'coffee' }, { nombre: 'Cajas fuertes', icono: 'vault' },
 ];
 const brandsFallback = ['Samsung', 'Whirlpool', 'Mabe', 'LG', 'Oster', 'Sankey'];
-const productsFallback = [
-  { name: 'Refrigeradora de dos puertas', category: 'Electrodomésticos' },
-  { name: 'Sofá de tres plazas', category: 'Muebles' },
-  { name: 'Televisor de 50 pulgadas', category: 'Tecnología' },
-  { name: 'Licuadora de mesa', category: 'Cocina' },
-];
 
 function WhatsappIcon() { return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.7a8.1 8.1 0 0 1-12 7.1L4 20l1.2-4A8.1 8.1 0 1 1 20.2 11.7Z"/><path d="M9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.9 1.2 1.5 2.1 2 .2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.3.6-.1.5-.4 1-.8 1.3-.5.4-1.1.5-1.7.4-1-.2-2.3-.8-3.5-1.9-1.3-1.2-2.1-2.6-2.3-3.5-.2-.8 0-1.5.4-2.2.2-.3.4-.5.6-.6Z"/></svg>; }
-function ImageTile({ src, label, className = '' }: { src: string | null; label: string; className?: string }) {
-  return <div className={`image-tile ${className}`} style={{ position: 'relative', ...(className === 'product-image' ? { minHeight: 200, aspectRatio: '1.58', background: 'linear-gradient(145deg,#f7f8fa,#eef2f6)' } : {}) }} role="img" aria-label={label}>{src ? <Image src={src} alt={label} fill sizes="(max-width: 700px) 45vw, 25vw" unoptimized/> : <span>{label}</span>}</div>;
-}
 function CategoryIcon({ name }: { name?: string }) {
   const key = name?.toLowerCase() || '';
   const cooling = ['air-vent', 'thermometer-snowflake', 'snowflake', 'refrigerator', 'wind'].includes(key);
@@ -50,13 +41,6 @@ function SectionIntro({ title, text, href, link }: { title: string; text: string
   return <div className="section-intro"><div className="section-title-row"><div><h2>{title}</h2><p>{text}</p></div>{href && link && <Link className="text-link section-more" href={href}>{link} <Arrow /></Link>}</div></div>;
 }
 function Arrow() { return <span aria-hidden="true">→</span>; }
-function ProductCard({ product, fallback }: { product?: Product; fallback?: { name: string; category: string } }) {
-  const category = unwrap<Category>(product?.categoria)?.nombre || fallback?.category || 'Producto';
-  const brand = unwrap(product?.marca)?.nombre?.trim();
-  const image = imageUrl(unwrap(product?.imagenPrincipal));
-  const href = product?.documentId ? `/productos/${product.documentId}` : '#productos';
-  return <article className="product-card"><Link href={href} aria-label={`Ver ${product?.nombre || fallback?.name}`} style={{position:'relative'}}><ImageTile src={image} label="Imagen del producto" className="product-image"/>{brand && <span className="product-brand-badge" style={{position:'absolute',top:7,left:7,zIndex:3,display:'inline-flex',alignItems:'center',minHeight:22,padding:'3px 9px',border:'1px solid #b78a27',borderRadius:999,color:'#111827',background:'linear-gradient(135deg,#d5ad48 0%,#f8e7a0 28%,#d5ae4c 55%,#f2db88 76%,#bd902e 100%)',boxShadow:'0 2px 7px #8e6c271c,inset 0 1px #fff8',fontFamily:'var(--font-ui)',fontSize:'.75em',fontWeight:500,lineHeight:1,letterSpacing:'.025em',textTransform:'uppercase'}}>{brand}</span>}{product?.destacado && <span className="product-featured-badge" style={{position:'absolute',top:7,right:7,zIndex:3,display:'inline-flex',alignItems:'center',minHeight:22,padding:'3px 9px',border:'1px solid #b78a27',borderRadius:999,color:'#111827',background:'linear-gradient(135deg,#d5ad48 0%,#f8e7a0 28%,#d5ae4c 55%,#f2db88 76%,#bd902e 100%)',boxShadow:'0 2px 7px #8e6c271c,inset 0 1px #fff8',fontFamily:'var(--font-ui)',fontSize:'.75em',fontWeight:500,lineHeight:1,letterSpacing:'.025em',textTransform:'uppercase'}}>Destacado</span>}</Link><div className="product-copy" style={{padding:'9px 12px 10px'}}><small style={{display:'flex',alignItems:'center',gap:8,marginBottom:3,color:'#61708b',fontSize:'.8em',fontWeight:400,lineHeight:1,letterSpacing:'.035em',textTransform:'uppercase'}}><i aria-hidden="true" style={{width:24,height:2,flex:'none',background:'var(--yellow)'}}/>{category}</small><h3 style={{minHeight:'2.2em',margin:0,color:'var(--navy)',fontFamily:'var(--font-ui)',fontSize:'1.1em',fontWeight:700,lineHeight:1.05,letterSpacing:0}}>{product?.nombre || fallback?.name}</h3></div><Link className="product-reveal" href={href} aria-label={`Ver ${product?.nombre || fallback?.name}`}><span>Ver</span></Link></article>;
-}
 async function HomeContent() {
   const { home, business } = await loadHome();
   const categories: Category[] = home.categorias.length ? home.categorias.slice(0, 8) : categoriesFallback;
@@ -67,7 +51,7 @@ async function HomeContent() {
     <main id="inicio">
       <section className="hero"><div className="hero-inner"><div className="hero-copy"><h1>{business?.textoPrincipal || <>Todo para tu hogar<br/><em>en un solo lugar</em></>}</h1><p>{business?.textoSecundario || 'Explora electrodomésticos, muebles y mucho más para tu hogar. Encuentra lo que necesitas y consulta por WhatsApp los detalles de cada producto.'}</p><div className="hero-actions"><Link className="white-button" href="/productos">Ver productos</Link><a className="whatsapp-button" href={wa || '#contacto'} target={wa ? '_blank' : undefined} rel={wa ? 'noreferrer' : undefined}><WhatsappIcon/> Consultar por WhatsApp</a></div><div className="hero-dots" aria-hidden="true"><i/><i/><i/></div></div></div></section>
       <section id="categorias" className="home-section categories-section"><div className="container"><SectionIntro title="Categorías destacadas" text="Encuentra lo que buscas para cada espacio de tu hogar." href="/productos" link="Explorar categorías"/><div className="category-grid category-grid-eight">{categories.map((category, index) => { const categoryHref = category.documentId ? `/productos?categoria=${encodeURIComponent(category.documentId)}` : "/productos"; return <Link className="category-item" href={categoryHref} key={category.documentId || `${category.nombre}-${index}`}><span className="category-icon-wrap"><CategoryIcon name={category.icono}/></span><strong>{category.nombre}</strong></Link>; })}</div></div></section>
-      <section id="productos" className="home-section products-section"><div className="container"><SectionIntro title="Productos destacados" text="Lo más buscado en nuestras tiendas esta temporada." href="/productos" link="Descubrir el catálogo"/><div className="product-grid">{home.productos.length ? home.productos.slice(0, 4).map((product, i) => <ProductCard key={product.documentId || i} product={product}/>) : productsFallback.map((product) => <ProductCard key={product.name} fallback={product}/>)}</div><a className="product-whatsapp" href={waMessage} target="_blank" rel="noreferrer"><span className="product-whatsapp-icon"><WhatsappIcon/></span><span className="product-whatsapp-copy"><strong>&#191;Te interesa alguno de estos productos?</strong><small>Consulta sus caracter&iacute;sticas y disponibilidad directamente por WhatsApp.</small></span><span className="product-whatsapp-action">Consultar ahora <Arrow/></span></a></div></section>
+      <section id="productos" className="home-section products-section"><div className="container"><SectionIntro title="Productos destacados" text="Lo más buscado en nuestras tiendas esta temporada." href="/productos" link="Descubrir el catálogo"/><FeaturedProducts products={home.productos}/><a className="product-whatsapp" href={waMessage} target="_blank" rel="noreferrer"><span className="product-whatsapp-icon"><WhatsappIcon/></span><span className="product-whatsapp-copy"><strong>&#191;Te interesa alguno de estos productos?</strong><small>Consulta sus caracter&iacute;sticas y disponibilidad directamente por WhatsApp.</small></span><span className="product-whatsapp-action">Consultar ahora <Arrow/></span></a></div></section>
       <section id="marcas" className="home-section brands-section"><div className="container"><SectionIntro title="Marcas" text="Explora las marcas." href="/productos" link="Ver más"/><div className="brand-grid">{home.marcas.length ? home.marcas.slice(0, 6).map((brand, i) => { const brandHref = brand.documentId ? `/productos?marca=${encodeURIComponent(brand.documentId)}` : "/productos"; return <Link href={brandHref} className="brand-tile" key={brand.documentId || i}>{brand.nombre}</Link>; }) : brandsFallback.map((brand) => <Link href="/productos" className="brand-tile" key={brand}>{brand}</Link>)}</div></div></section>
     </main>
     <PublicFooter business={business}/>

@@ -22,6 +22,11 @@ async function send(kind: CatalogKind, id: string, action: string, method = 'POS
   });
   if (!response.ok) throw new Error(`No se pudo ${action} el/la ${LABEL[kind]} (${response.status}).`);
   revalidatePath(`/panel/${kind}`);
+  if (kind === 'productos') {
+    revalidatePath('/', 'page');
+    revalidatePath('/productos', 'page');
+    revalidatePath('/productos/[documentId]', 'page');
+  }
   return user;
 }
 
@@ -43,12 +48,35 @@ export async function deleteCatalogAction(formData: FormData) {
   await send(kind, id, '', 'DELETE');
 }
 
-export async function saveCatalogAction(formData: FormData) {
+export async function setProductActiveAction(formData: FormData) {
+  const id = String(formData.get('id') || '');
+  const activoValue = formData.get('activo');
+  if (!id || !['true', 'false'].includes(String(activoValue))) throw new Error('Datos de producto inválidos.');
+  await requirePanelModule('productos');
+  const token = (await cookies()).get(PANEL_SESSION_COOKIE)?.value;
+  if (!token) redirect('/panel/login');
+  const activo = activoValue === 'true';
+  const response = await fetch(`${getApiUrl()}/admin/productos/${encodeURIComponent(id)}/activo`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ activo }),
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(error?.error?.message || `No se pudo ${activo ? 'activar' : 'desactivar'} el producto.`);
+  }
+  revalidatePath('/panel/productos');
+  revalidatePath('/', 'page');
+  revalidatePath('/productos', 'page');
+  revalidatePath('/productos/[documentId]', 'page');
+}
+
+async function persistCatalogAction(formData: FormData, token: string) {
   const kind = String(formData.get('kind')) as CatalogKind;
   if (!Object.hasOwn(MODULE, kind)) throw new Error('Tipo de contenido inválido.');
-  const panelModule = MODULE[kind];
-  await requirePanelModule(panelModule);
   const id = String(formData.get('documentId') || '');
+  const status = formData.get('status') === 'published' ? 'published' : 'draft';
   const name = String(formData.get('nombre') || '').trim();
   if (name.length < 2) throw new Error('El nombre debe tener al menos 2 caracteres.');
 
@@ -57,6 +85,7 @@ export async function saveCatalogAction(formData: FormData) {
   data.descripcion = description || null;
 
   if (kind === 'productos') {
+    if (description.length > 2000) throw new Error('La descripción admite hasta 2,000 caracteres.');
     const code = String(formData.get('codigoInterno') || '').trim();
     if (code.length < 2) throw new Error('El código interno es obligatorio.');
     data.codigoInterno = code;
@@ -65,16 +94,22 @@ export async function saveCatalogAction(formData: FormData) {
     data.mostrarPrecio = formData.get('mostrarPrecio') === 'on';
     data.disponibilidad = String(formData.get('disponibilidad') || 'Disponible');
     if (!['Disponible', 'Consultar en tienda'].includes(String(data.disponibilidad))) throw new Error('Seleccioná una opción de disponibilidad válida.');
-    data.destacado = formData.get('destacado') === 'on';
+    data.destacado = ['true', 'on'].includes(String(formData.get('destacado') || '').toLowerCase());
     const categoryId = String(formData.get('categoria') || '');
     const brandId = String(formData.get('marca') || '');
     if (!categoryId || !brandId) throw new Error('Seleccioná una categoría y una marca.');
     data.categoria = { connect: [categoryId] };
     data.marca = { connect: [brandId] };
-    const features = String(formData.get('caracteristicas') || '').split('\n').map((line) => line.trim()).filter(Boolean);
-    data.caracteristicas = features.map((line) => {
-      const [nombre, ...rest] = line.split('|');
-      return { nombre: nombre.trim(), valor: rest.join('|').trim() || 'Incluido' };
+    const featureNames = formData.getAll('caracteristicaNombre').map((value) => String(value).trim());
+    const featureValues = formData.getAll('caracteristicaValor').map((value) => String(value).trim());
+    if (featureNames.length !== featureValues.length) throw new Error('Completá el nombre y el valor de cada característica.');
+    data.caracteristicas = featureNames.flatMap((nombre, index) => {
+      const valor = featureValues[index];
+      if (!nombre && !valor) return [];
+      if (!nombre || !valor) throw new Error('Completá el nombre y el valor de cada característica.');
+      if (nombre.length > 80) throw new Error('El nombre de cada característica admite hasta 80 caracteres.');
+      if (valor.length > 160) throw new Error('El valor de cada característica admite hasta 160 caracteres.');
+      return [{ nombre, valor }];
     });
     const text = description;
     data.descripcion = text ? [{ type: 'paragraph', children: [{ type: 'text', text }] }] : [];
@@ -82,14 +117,12 @@ export async function saveCatalogAction(formData: FormData) {
     data.icono = String(formData.get('icono') || '').trim() || null;
   }
 
-  const token = (await cookies()).get(PANEL_SESSION_COOKIE)?.value;
-  if (!token) redirect('/panel/login');
-
   const uploads = new FormData();
   const mediaFields = kind === 'productos' ? ['imagenPrincipal', 'galeria'] : [kind === 'marcas' ? 'logo' : 'iconoImagen'];
   const uploadedFields: Record<string, string> = {};
   const selectedGalleryCount = formData.getAll('galeria').filter((file) => file instanceof File && file.size > 0).length;
-  const existingGalleryCount = formData.getAll('galeriaActual').length;
+  const existingGallery = formData.getAll('galeriaActual').map((value) => Number(value)).filter((value) => Number.isInteger(value) && value > 0);
+  const existingGalleryCount = existingGallery.length;
   if (kind === 'productos' && selectedGalleryCount + existingGalleryCount > 4) throw new Error('La galería admite hasta cuatro imágenes adicionales.');
   for (const field of mediaFields) {
     for (const file of formData.getAll(field)) {
@@ -113,12 +146,12 @@ export async function saveCatalogAction(formData: FormData) {
     if (kind === 'productos') {
       let mediaIndex = 0;
       if (uploadedFields.imagenPrincipal) data.imagenPrincipal = media[mediaIndex++]?.id;
-      const current = formData.getAll('galeriaActual').map((id) => Number(id)).filter(Number.isInteger);
-      if (uploadedFields.galeria || formData.get('tieneGaleriaActual') === 'true') data.galeria = { set: [...current, ...media.slice(mediaIndex).map((item) => item.id)] };
+      data.galeria = { set: [...existingGallery, ...media.slice(mediaIndex).map((item) => item.id)] };
     } else if (kind === 'marcas') data.logo = media[0]?.id;
     else data.iconoImagen = media[0]?.id;
   }
-  const endpoint = `${getApiUrl()}/admin/${kind}${id ? `/${encodeURIComponent(id)}` : ''}`;
+  if (kind === 'productos' && !uploadCount) data.galeria = { set: existingGallery };
+  const endpoint = `${getApiUrl()}/admin/${kind}${id ? `/${encodeURIComponent(id)}${kind === 'productos' ? `?status=${status}` : ''}` : ''}`;
   const response = await fetch(endpoint, {
     method: id ? 'PUT' : 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -130,5 +163,56 @@ export async function saveCatalogAction(formData: FormData) {
     throw new Error(error?.error?.message || `No se pudo guardar el contenido (HTTP ${response.status}).`);
   }
   revalidatePath(`/panel/${kind}`);
-  redirect(`/panel/${kind}?guardado=1`);
+  if (kind === 'productos') {
+    revalidatePath('/', 'page');
+    revalidatePath('/productos', 'page');
+    revalidatePath('/productos/[documentId]', 'page');
+  }
+}
+
+export async function saveCatalogAction(formData: FormData) {
+  const kind = String(formData.get('kind')) as CatalogKind;
+  if (!Object.hasOwn(MODULE, kind)) throw new Error('Tipo de contenido inválido.');
+  await requirePanelModule(MODULE[kind]);
+  const token = (await cookies()).get(PANEL_SESSION_COOKIE)?.value;
+  if (!token) redirect('/panel/login');
+
+  const id = String(formData.get('documentId') || '');
+  const status = formData.get('status') === 'published' ? 'published' : 'draft';
+  try {
+    await persistCatalogAction(formData, token);
+  } catch (error) {
+    if (kind !== 'productos') throw error;
+    const message = error instanceof TypeError
+      ? 'No se pudo conectar con el servidor. Revisá la conexión e intentá guardar nuevamente.'
+      : error instanceof Error ? error.message : 'Ocurrió un error inesperado al guardar.';
+    const destination = id ? `/panel/productos/${encodeURIComponent(id)}/editar` : '/panel/productos/nuevo';
+    const query = new URLSearchParams({ status, error: message.slice(0, 300) });
+    redirect(`${destination}?${query.toString()}`);
+  }
+
+  redirect(`/panel/${kind}?${kind === 'productos' ? `status=${status}&` : ''}guardado=1`);
+}
+
+export type ProductSaveState = { attempt: number; ok: boolean; message?: string } | null;
+
+export async function saveProductCatalogAction(_previousState: ProductSaveState, formData: FormData): Promise<ProductSaveState> {
+  const kind = String(formData.get('kind')) as CatalogKind;
+  if (kind !== 'productos') return { attempt: Date.now(), ok: false, message: 'Formulario de producto inválido.' };
+  await requirePanelModule(MODULE.productos);
+  const token = (await cookies()).get(PANEL_SESSION_COOKIE)?.value;
+  if (!token) redirect('/panel/login');
+
+  try {
+    await persistCatalogAction(formData, token);
+    return { attempt: Date.now(), ok: true };
+  } catch (error) {
+    return {
+      attempt: Date.now(),
+      ok: false,
+      message: error instanceof TypeError
+        ? 'No se pudo conectar con el servidor. Revisá la conexión e intentá guardar nuevamente.'
+        : error instanceof Error ? error.message : 'Ocurrió un error inesperado al guardar.',
+    };
+  }
 }

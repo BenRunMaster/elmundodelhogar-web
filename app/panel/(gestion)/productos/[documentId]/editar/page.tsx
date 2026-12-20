@@ -13,5 +13,5 @@ export default async function EditarProductoPage({ params, searchParams }: { par
     panelData<{ documentId: string; nombre: string }[]>('/categorias?pagination[pageSize]=100'),
     panelData<{ documentId: string; nombre: string }[]>('/marcas?pagination[pageSize]=100'),
   ]);
-  return <CatalogForm kind="productos" entry={entry} categories={categories} brands={brands}/>;
+  return <CatalogForm kind="productos" entry={entry} categories={categories} brands={brands} status={status} errorMessage={typeof query.error === 'string' ? query.error : ''}/>;
 }

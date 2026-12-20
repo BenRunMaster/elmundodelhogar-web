@@ -22,7 +22,7 @@ async function request<T>(path: string): Promise<T | null> {
 
 export async function loadHome() {
   const [homeResponse, businessResponse] = await Promise.all([
-    request<{ data?: Partial<HomeData> }>('/public/inicio?limiteBanners=5&limiteCategorias=8&limiteProductos=4&limiteMarcas=6&limiteSucursales=3'),
+    request<{ data?: Partial<HomeData> }>('/public/inicio?limiteBanners=5&limiteCategorias=8&limiteProductos=20&limiteMarcas=6&limiteSucursales=3'),
     request<{ data?: Business }>('/negocio'),
   ]);
   const data = homeResponse?.data || {};
@@ -45,7 +45,7 @@ export async function loadContactContent() {
   return { business: businessResponse?.data || null, branches: branchesResponse?.data || [] };
 }
 export async function loadProduct(documentId: string): Promise<Product | null> {
-  const response = await request<{ data?: Product }>(`/productos/${encodeURIComponent(documentId)}?populate[categoria]=true&populate[marca]=true&populate[imagenPrincipal]=true&populate[galeria]=true`);
+  const response = await request<{ data?: Product }>(`/productos/${encodeURIComponent(documentId)}?populate[categoria]=true&populate[marca]=true&populate[imagenPrincipal]=true&populate[galeria]=true&populate[caracteristicas]=true`);
   return response?.data || null;
 }
 export async function loadCatalog(params: { q?: string; categoria?: string; marca?: string; sort?: string; page?: number } = {}): Promise<CatalogResult> {

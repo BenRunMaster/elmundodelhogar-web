@@ -1,18 +1,285 @@
 ▲ Next.js 16.4.6 (Turbopack)
 - Local:         http://localhost:3000
 - Network:       http://192.168.0.47:3000
-✓ Ready in 516ms
-✓ Running next.config.ts took 85ms
+✓ Ready in 15.0s
+✓ Running next.config.ts took 15.3s
 Creating turbopack project { dir: 'D:\\Horas Sociales Esit\\elmundodelhogar-web', testMode: true }
 - Cache Components enabled
 - Partial Prefetching enabled
 - Experiments (use with caution):
   ✓ agentFeedback
+  · serverActions
 
- GET /sucursales 200 in 459ms (next.js: 171ms, application-code: 288ms)
- GET /sucursales 200 in 98ms (next.js: 1.5ms, application-code: 97ms)
-✓ Compiled in 221ms
- GET /sucursales 200 in 140ms (next.js: 2ms, application-code: 137ms)
- GET /sucursales 200 in 101ms (next.js: 1.4ms, application-code: 100ms)
- GET /sucursales 200 in 161ms (next.js: 1.8ms, application-code: 159ms)
+○ Compiling / ...
+✓ Finished filesystem cache database compaction in 12.7s
+ GET / 200 in 763ms (next.js: 422ms, application-code: 340ms)
+ GET /panel 200 in 67ms (next.js: 13ms, application-code: 54ms)
+○ Compiling /panel/login ...
+ GET /panel/login 200 in 92ms (next.js: 12ms, application-code: 79ms)
+ GET /panel 200 in 76ms (next.js: 3ms, application-code: 74ms)
+ POST /panel/login 200 in 393ms (next.js: 1.2ms, application-code: 391ms)
+  └─ ƒ loginAction(undefined, {}) in 273ms app/panel/actions.ts
+✓ Compiled in 233ms
+ GET /panel 200 in 37ms (next.js: 3ms, application-code: 34ms)
+ GET /panel 200 in 143ms (next.js: 1.1ms, application-code: 142ms)
+ GET /panel/productos 200 in 228ms (next.js: 17ms, application-code: 211ms)
+○ Compiling /panel/productos/[documentId]/editar ...
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 1335ms (next.js: 11ms, generate-params: 1042ms, application-code: 282ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 418ms (next.js: 2ms, generate-params: 7ms, application-code: 409ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 371ms (next.js: 5ms, generate-params: 0.0ms, application-code: 366ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 282ms (next.js: 1.7ms, generate-params: 0.0ms, application-code: 281ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 373ms (next.js: 28ms, generate-params: 0.0ms, application-code: 345ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 199ms (next.js: 4ms, generate-params: 0.0ms, application-code: 194ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 283ms (next.js: 4ms, generate-params: 0.0ms, application-code: 279ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 269ms (next.js: 7ms, generate-params: 0.0ms, application-code: 262ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 361ms (next.js: 25ms, generate-params: 0.0ms, application-code: 336ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 486ms (next.js: 2.0ms, generate-params: 6ms, application-code: 478ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 429ms (next.js: 3ms, generate-params: 0.0ms, application-code: 426ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 400ms (next.js: 26ms, generate-params: 0.0ms, application-code: 374ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 324ms (next.js: 1.3ms, generate-params: 0.0ms, application-code: 323ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 259ms (next.js: 1.9ms, generate-params: 0.0ms, application-code: 257ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 266ms (next.js: 15ms, generate-params: 0.0ms, application-code: 250ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 363ms (next.js: 3ms, generate-params: 7ms, application-code: 353ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 280ms (next.js: 2ms, generate-params: 0.0ms, application-code: 278ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 275ms (next.js: 3ms, generate-params: 0.0ms, application-code: 273ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 271ms (next.js: 2ms, generate-params: 0.0ms, application-code: 269ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 204ms (next.js: 2ms, generate-params: 0.0ms, application-code: 202ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 139ms (next.js: 2ms, generate-params: 0.0ms, application-code: 137ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 175ms (next.js: 2ms, generate-params: 8ms, application-code: 164ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 97ms (next.js: 4ms, generate-params: 0.1ms, application-code: 93ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 66ms (next.js: 1.6ms, generate-params: 0.0ms, application-code: 65ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 57ms (next.js: 2ms, generate-params: 0.0ms, application-code: 54ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 46ms (next.js: 1.9ms, generate-params: 0.0ms, application-code: 44ms)
+ GET /panel/login 200 in 155ms (next.js: 1.3ms, application-code: 153ms)
+ GET /panel/login 200 in 36ms (next.js: 3ms, application-code: 33ms)
+ GET /panel 200 in 110ms (next.js: 1.6ms, application-code: 108ms)
+ POST /panel/login 200 in 393ms (next.js: 1.0ms, application-code: 392ms)
+  └─ ƒ loginAction(undefined, {}) in 129ms app/panel/actions.ts
+ GET /panel/productos 200 in 113ms (next.js: 1.7ms, application-code: 111ms)
+ GET /panel/login 200 in 83ms (next.js: 1.9ms, application-code: 81ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 137ms (next.js: 0.9ms, generate-params: 5ms, application-code: 131ms)
+ GET /panel/login 200 in 44ms (next.js: 1.4ms, application-code: 42ms)
+ GET /panel 200 in 51ms (next.js: 1.1ms, application-code: 50ms)
+ GET /panel 200 in 46ms (next.js: 1.1ms, application-code: 44ms)
+ GET /panel/productos 200 in 73ms (next.js: 0.9ms, application-code: 72ms)
+ GET /panel/productos/kaspm3sruc2peg0l7z2vadlz/editar?status=draft 200 in 83ms (next.js: 1.0ms, generate-params: 5ms, application-code: 78ms)
+ GET /panel/productos 200 in 77ms (next.js: 1.2ms, application-code: 76ms)
+ GET /panel/productos 200 in 295ms (next.js: 1.7ms, application-code: 294ms)
+ GET /panel/productos/e718sea55q18xltvot9ny5hs/editar?status=draft 200 in 112ms (next.js: 1.0ms, generate-params: 5ms, application-code: 106ms)
+ GET /panel 200 in 56ms (next.js: 1.6ms, application-code: 55ms)
+✓ Compiled in 3.6s
+ GET /panel 200 in 8ms (next.js: 1.6ms, application-code: 7ms)
+ GET /panel 200 in 143ms (next.js: 24ms, application-code: 120ms)
+ GET /panel 404 in 2.1s (next.js: 2.1s, application-code: 19ms)
+ GET /panel 404 in 36ms (next.js: 4ms, application-code: 31ms)
+ GET /panel 200 in 126ms (next.js: 8ms, application-code: 118ms)
+ GET /panel 200 in 42ms (next.js: 0.9ms, application-code: 41ms)
+ GET /panel 200 in 112ms (next.js: 0.8ms, application-code: 111ms)
+ GET /panel/login 200 in 73ms (next.js: 0.9ms, application-code: 72ms)
+ GET /panel 200 in 109ms (next.js: 0.8ms, application-code: 108ms)
+ POST /panel/login 200 in 258ms (next.js: 0.8ms, application-code: 257ms)
+  └─ ƒ loginAction(undefined, {}) in 135ms app/panel/actions.ts
+ GET /panel/productos 200 in 133ms (next.js: 28ms, application-code: 104ms)
+✓ Compiled in 80ms
+ GET /panel/productos 200 in 55ms (next.js: 2ms, application-code: 53ms)
+✓ Compiled in 42ms
+ GET /panel/productos 200 in 76ms (next.js: 1.4ms, application-code: 74ms)
+✓ Compiled in 949ms
+ GET /panel/productos 200 in 50ms (next.js: 1.1ms, application-code: 49ms)
+✓ Compiled in 59ms
+ GET /panel/productos 200 in 35ms (next.js: 0.9ms, application-code: 34ms)
+ GET /panel/productos/nuevo 200 in 38ms (next.js: 6ms, application-code: 32ms)
+✓ Compiled in 57ms
+✓ Compiled in 73ms
+ GET /panel/productos 200 in 63ms (next.js: 1.1ms, application-code: 62ms)
+ GET /panel/productos 200 in 29ms (next.js: 1.1ms, application-code: 28ms)
+ GET /panel/productos/nuevo 200 in 31ms (next.js: 1.1ms, application-code: 30ms)
+ GET /panel/productos 200 in 49ms (next.js: 1.1ms, application-code: 48ms)
+ GET /panel/login 200 in 62ms (next.js: 1.2ms, application-code: 61ms)
+ GET /panel 200 in 132ms (next.js: 0.9ms, application-code: 131ms)
+ POST /panel/login 200 in 318ms (next.js: 0.8ms, application-code: 318ms)
+  └─ ƒ loginAction(undefined, {}) in 159ms app/panel/actions.ts
+ GET /panel/productos 200 in 143ms (next.js: 1.8ms, application-code: 141ms)
+ POST /panel/productos 200 in 317ms (next.js: 1.1ms, application-code: 316ms)
+  └─ ƒ publishAction({}) in 172ms app/panel/catalog-actions.ts
+ GET /panel/productos/cqd1yd00c9dn6eja7orv365b/editar?status=draft 200 in 127ms (next.js: 5ms, generate-params: 7ms, application-code: 115ms)
+✓ Compiled in 735ms
+ GET /panel/productos/cqd1yd00c9dn6eja7orv365b/editar?status=draft 200 in 42ms (next.js: 1.8ms, generate-params: 6ms, application-code: 34ms)
+ GET /panel 200 in 32ms (next.js: 2ms, application-code: 30ms)
+ GET / 200 in 261ms (next.js: 1.6ms, application-code: 259ms)
+ GET / 200 in 40ms (next.js: 1.5ms, application-code: 39ms)
+✓ Compiled in 560ms
+ GET / 200 in 41ms (next.js: 1.4ms, application-code: 40ms)
+ GET /productos 200 in 53ms (next.js: 8ms, application-code: 46ms)
+ GET /productos 200 in 165ms (next.js: 1.0ms, application-code: 164ms)
+ GET / 200 in 40ms (next.js: 1.4ms, application-code: 39ms)
+ GET /panel 200 in 91ms (next.js: 1.2ms, application-code: 90ms)
+ GET /panel/login 200 in 59ms (next.js: 0.9ms, application-code: 58ms)
+✓ Compiled in 30ms
+ GET /panel/login 200 in 27ms (next.js: 2ms, application-code: 24ms)
+ GET /panel 200 in 193ms (next.js: 1.6ms, application-code: 192ms)
+ GET /panel 200 in 176ms (next.js: 1.8ms, application-code: 175ms)
+✓ Compiled in 83ms
+ GET /panel 200 in 70ms (next.js: 1.1ms, application-code: 69ms)
+✓ Compiled in 41ms
+ GET /panel 200 in 32ms (next.js: 1.1ms, application-code: 31ms)
+✓ Compiled in 59ms
+ GET /panel 200 in 31ms (next.js: 1.2ms, application-code: 30ms)
+ GET /panel/productos 200 in 40ms (next.js: 4ms, application-code: 36ms)
+✓ Compiled in 2.9s
+ GET /panel 200 in 42ms (next.js: 8ms, application-code: 34ms)
+ GET /panel 200 in 281ms (next.js: 1.4ms, application-code: 279ms)
+ GET / 200 in 414ms (next.js: 1.4ms, application-code: 413ms)
+ GET / 200 in 3.4s (next.js: 607ms, application-code: 2.8s)
+ GET / 200 in 695ms (next.js: 3ms, application-code: 692ms)
+ GET / 200 in 280ms (next.js: 0.9ms, application-code: 280ms)
+ GET /productos 200 in 231ms (next.js: 3ms, application-code: 229ms)
+ GET / 200 in 98ms (next.js: 1.1ms, application-code: 97ms)
+✓ Compiled in 16.7s
+✓ Compiled in 3.9s
+ GET / 200 in 150ms (next.js: 2ms, application-code: 147ms)
+ GET / 200 in 75ms (next.js: 24ms, application-code: 51ms)
+✓ Compiled in 606ms
+ GET / 200 in 292ms (next.js: 4ms, application-code: 289ms)
+ GET / 200 in 198ms (next.js: 1.0ms, application-code: 197ms)
+ GET /productos 200 in 334ms (next.js: 9ms, application-code: 325ms)
+○ Compiling /productos/[documentId] ...
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 8.7s (next.js: 55ms, generate-params: 8.4s, application-code: 193ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 8.7s (next.js: 14ms, generate-params: 8.5s, application-code: 194ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 264ms (next.js: 34ms, generate-params: 0.0ms, application-code: 229ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 291ms (next.js: 3ms, generate-params: 5ms, application-code: 283ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 262ms (next.js: 19ms, generate-params: 0.0ms, application-code: 243ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 300ms (next.js: 3ms, generate-params: 0.0ms, application-code: 297ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 328ms (next.js: 62ms, generate-params: 0.0ms, application-code: 266ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 342ms (next.js: 2ms, generate-params: 0.0ms, application-code: 340ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 304ms (next.js: 26ms, generate-params: 0.0ms, application-code: 278ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 329ms (next.js: 7ms, generate-params: 8ms, application-code: 314ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 253ms (next.js: 22ms, generate-params: 0.0ms, application-code: 231ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 263ms (next.js: 1.9ms, generate-params: 0.0ms, application-code: 261ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 128ms (next.js: 30ms, generate-params: 0.0ms, application-code: 98ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 162ms (next.js: 3ms, generate-params: 0.0ms, application-code: 159ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 144ms (next.js: 2ms, generate-params: 0.0ms, application-code: 142ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 133ms (next.js: 6ms, generate-params: 6ms, application-code: 121ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 136ms (next.js: 4ms, generate-params: 0.0ms, application-code: 132ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 90ms (next.js: 1.5ms, generate-params: 0.0ms, application-code: 89ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 181ms (next.js: 1.6ms, generate-params: 7ms, application-code: 172ms)
+ GET /panel/login 200 in 130ms (next.js: 1.8ms, application-code: 128ms)
+ GET /panel 200 in 161ms (next.js: 1.0ms, application-code: 160ms)
+ POST /panel/login 200 in 835ms (next.js: 1.2ms, application-code: 834ms)
+  └─ ƒ loginAction(undefined, {}) in 404ms app/panel/actions.ts
+ GET /panel/productos 200 in 237ms (next.js: 1.2ms, application-code: 236ms)
+✓ Compiled in 973ms
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 63ms (next.js: 3ms, generate-params: 6ms, application-code: 54ms)
+ GET /panel/productos 200 in 103ms (next.js: 5ms, application-code: 97ms)
+✓ Compiled in 258ms
+ GET /panel/productos?q=&categoria=k0jr621we43lnvbmhphbifoe&marca=&activo=&status=published 200 in 339ms (next.js: 0.9ms, application-code: 338ms)
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 176ms (next.js: 27ms, generate-params: 5ms, application-code: 144ms)
+ GET /panel/productos?status=draft&guardado=1 200 in 208ms (next.js: 0.7ms, application-code: 207ms)
+ POST /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 365ms (next.js: 0.9ms, generate-params: 4ms, application-code: 360ms)
+  └─ ƒ saveCatalogAction({}) in 140ms app/panel/catalog-actions.ts
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 168ms (next.js: 1.8ms, generate-params: 6ms, application-code: 160ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 177ms (next.js: 1.3ms, generate-params: 5ms, application-code: 170ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 153ms (next.js: 1.0ms, generate-params: 7ms, application-code: 145ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 158ms (next.js: 1.0ms, generate-params: 5ms, application-code: 152ms)
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=draft 200 in 102ms (next.js: 1.3ms, generate-params: 6ms, application-code: 94ms)
+✓ Compiled in 2.3s
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=draft 200 in 53ms (next.js: 3ms, generate-params: 7ms, application-code: 43ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 183ms (next.js: 2ms, generate-params: 6ms, application-code: 175ms)
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=draft 200 in 80ms (next.js: 1.3ms, generate-params: 6ms, application-code: 72ms)
+ GET /panel/login 200 in 109ms (next.js: 1.7ms, application-code: 107ms)
+ GET /panel 200 in 125ms (next.js: 0.9ms, application-code: 124ms)
+ POST /panel/login 200 in 277ms (next.js: 0.8ms, application-code: 276ms)
+  └─ ƒ loginAction(undefined, {}) in 122ms app/panel/actions.ts
+ GET /panel/productos 200 in 123ms (next.js: 2ms, application-code: 121ms)
+ GET /panel/productos?q=&categoria=k0jr621we43lnvbmhphbifoe&marca=&activo=&status=published 200 in 329ms (next.js: 0.8ms, application-code: 328ms)
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 94ms (next.js: 1.1ms, generate-params: 5ms, application-code: 88ms)
+ GET /panel/productos?status=published&guardado=1 200 in 188ms (next.js: 1.3ms, application-code: 187ms)
+ POST /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 467ms (next.js: 1.1ms, generate-params: 5ms, application-code: 462ms)
+  └─ ƒ saveCatalogAction({}) in 262ms app/panel/catalog-actions.ts
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 184ms (next.js: 1.0ms, generate-params: 7ms, application-code: 177ms)
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 95ms (next.js: 1.1ms, generate-params: 6ms, application-code: 88ms)
+✓ Compiled in 262ms
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 53ms (next.js: 3ms, generate-params: 6ms, application-code: 43ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 217ms (next.js: 2ms, generate-params: 5ms, application-code: 209ms)
+✓ Compiled in 50ms
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 78ms (next.js: 4ms, generate-params: 6ms, application-code: 69ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 58ms (next.js: 2ms, generate-params: 6ms, application-code: 51ms)
+✓ Compiled in 1238ms
+✓ Compiled in 139ms
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 162ms (next.js: 1.2ms, generate-params: 5ms, application-code: 156ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 251ms (next.js: 1.0ms, generate-params: 6ms, application-code: 244ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 168ms (next.js: 1.2ms, generate-params: 8ms, application-code: 158ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 210ms (next.js: 0.9ms, generate-params: 6ms, application-code: 203ms)
+✓ Compiled in 122ms
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 174ms (next.js: 0.9ms, generate-params: 5ms, application-code: 168ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 214ms (next.js: 1.0ms, generate-params: 6ms, application-code: 207ms)
+✓ Compiled in 143ms
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 170ms (next.js: 1.1ms, generate-params: 8ms, application-code: 161ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 177ms (next.js: 1.0ms, generate-params: 5ms, application-code: 171ms)
+✓ Compiled in 36ms
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 61ms (next.js: 4ms, generate-params: 7ms, application-code: 50ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 115ms (next.js: 2ms, generate-params: 7ms, application-code: 106ms)
+✓ Compiled in 171ms
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 160ms (next.js: 0.9ms, generate-params: 5ms, application-code: 154ms)
+✓ Compiled in 30ms
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 46ms (next.js: 2.0ms, generate-params: 5ms, application-code: 39ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 103ms (next.js: 2ms, generate-params: 7ms, application-code: 93ms)
+✓ Compiled in 107ms
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 163ms (next.js: 1.0ms, generate-params: 6ms, application-code: 156ms)
+✓ Compiled in 69ms
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 39ms (next.js: 1.7ms, generate-params: 5ms, application-code: 32ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 106ms (next.js: 1.7ms, generate-params: 5ms, application-code: 99ms)
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 68ms (next.js: 1.1ms, generate-params: 8ms, application-code: 59ms)
+ GET /panel/login 200 in 73ms (next.js: 1.6ms, application-code: 72ms)
+✓ Compiled in 146ms
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 136ms (next.js: 1.0ms, generate-params: 5ms, application-code: 130ms)
+ GET /panel 200 in 85ms (next.js: 1.0ms, application-code: 84ms)
+ POST /panel/login 200 in 224ms (next.js: 0.8ms, application-code: 223ms)
+  └─ ƒ loginAction(undefined, {}) in 122ms app/panel/actions.ts
+ GET /panel/productos 200 in 130ms (next.js: 2ms, application-code: 128ms)
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 109ms (next.js: 1.3ms, generate-params: 5ms, application-code: 102ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 210ms (next.js: 0.9ms, generate-params: 5ms, application-code: 204ms)
+ GET / 200 in 83ms (next.js: 2ms, application-code: 81ms)
+ GET /productos 200 in 50ms (next.js: 2ms, application-code: 48ms)
+ GET /productos 200 in 98ms (next.js: 0.9ms, application-code: 97ms)
+ GET /productos 200 in 193ms (next.js: 0.8ms, application-code: 192ms)
+ GET /productos 200 in 314ms (next.js: 1.2ms, application-code: 312ms)
+ GET /productos 200 in 275ms (next.js: 0.9ms, application-code: 274ms)
+ GET /productos?q=refri 200 in 201ms (next.js: 0.9ms, application-code: 200ms)
+ GET /productos/tmuw3v520uoxzzhcgwsfxbp7 200 in 129ms (next.js: 1.6ms, generate-params: 6ms, application-code: 122ms)
+ GET /productos/e7zv4nxd5yysj7xybn3hhwho 200 in 91ms (next.js: 1.9ms, generate-params: 7ms, application-code: 82ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 97ms (next.js: 2ms, generate-params: 5ms, application-code: 90ms)
+✓ Compiled in 108ms
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 139ms (next.js: 1.3ms, generate-params: 7ms, application-code: 131ms)
+✓ Compiled in 998ms
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 102ms (next.js: 2ms, generate-params: 7ms, application-code: 93ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 79ms (next.js: 10ms, generate-params: 8ms, application-code: 61ms)
+✓ Compiled in 100ms
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 167ms (next.js: 1.1ms, generate-params: 5ms, application-code: 161ms)
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 63ms (next.js: 1.2ms, generate-params: 6ms, application-code: 56ms)
+ GET /panel/login 200 in 61ms (next.js: 1.6ms, application-code: 59ms)
+ GET /panel 200 in 103ms (next.js: 1.3ms, application-code: 101ms)
+ POST /panel/login 200 in 267ms (next.js: 0.8ms, application-code: 266ms)
+  └─ ƒ loginAction(undefined, {}) in 144ms app/panel/actions.ts
+ GET /panel/productos 200 in 130ms (next.js: 1.2ms, application-code: 128ms)
+ GET /panel/productos/iey0hgqha3jxzsnlo7r9tdhc/editar?status=published 200 in 93ms (next.js: 1.1ms, generate-params: 5ms, application-code: 87ms)
+ GET /panel/productos?q=Refrigeradora+Mabe+11+pies+Fr%C3%ADo+Seco&categoria=&marca=&activo=&status=published 200 in 235ms (next.js: 0.9ms, application-code: 235ms)
+ GET /panel/productos/cqd1yd00c9dn6eja7orv365b/editar?status=published 200 in 121ms (next.js: 1.2ms, generate-params: 5ms, application-code: 115ms)
+ GET / 200 in 81ms (next.js: 1.4ms, application-code: 79ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 90ms (next.js: 1.1ms, generate-params: 7ms, application-code: 82ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 148ms (next.js: 1.9ms, generate-params: 6ms, application-code: 141ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 147ms (next.js: 2ms, generate-params: 6ms, application-code: 139ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 235ms (next.js: 1.2ms, generate-params: 7ms, application-code: 226ms)
+ GET /productos/iey0hgqha3jxzsnlo7r9tdhc 200 in 174ms (next.js: 1.7ms, generate-params: 5ms, application-code: 167ms)
+ GET / 200 in 81ms (next.js: 1.7ms, application-code: 80ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 98ms (next.js: 1.4ms, generate-params: 6ms, application-code: 90ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 145ms (next.js: 0.8ms, generate-params: 5ms, application-code: 139ms)
+✓ Compiled in 31ms
+✓ Compiled in 388ms
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 231ms (next.js: 2ms, generate-params: 8ms, application-code: 221ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 211ms (next.js: 1.5ms, generate-params: 7ms, application-code: 203ms)
+✓ Compiled in 474ms
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 143ms (next.js: 1.2ms, generate-params: 5ms, application-code: 136ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 209ms (next.js: 1.4ms, generate-params: 5ms, application-code: 202ms)
+ GET /productos/cqd1yd00c9dn6eja7orv365b 200 in 229ms (next.js: 1.2ms, generate-params: 6ms, application-code: 222ms)
 [?25h

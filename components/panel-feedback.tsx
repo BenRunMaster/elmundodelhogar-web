@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Swal from 'sweetalert2';
 
-export function PanelFeedback({ show, message = '', variant = 'success' }: { show: boolean; message?: string; variant?: 'success' | 'error' }) {
+export function PanelFeedback({ show, message = '', variant = 'success', title }: { show: boolean; message?: string; variant?: 'success' | 'error'; title?: string }) {
   const shown = useRef(false);
 
   useEffect(() => {
@@ -11,7 +11,7 @@ export function PanelFeedback({ show, message = '', variant = 'success' }: { sho
     shown.current = true;
     void Swal.fire({
       icon: variant,
-      title: variant === 'success' ? 'Producto guardado correctamente' : 'No se pudo guardar',
+      title: title || (variant === 'success' ? 'Producto guardado correctamente' : 'No se pudo guardar'),
       ...(message ? { text: message } : {}),
       confirmButtonText: 'Entendido',
       buttonsStyling: false,
@@ -22,7 +22,7 @@ export function PanelFeedback({ show, message = '', variant = 'success' }: { sho
         confirmButton: 'panel-swal-confirm',
       },
     });
-  }, [show, variant]);
+  }, [show, variant, title, message]);
 
   return null;
 }

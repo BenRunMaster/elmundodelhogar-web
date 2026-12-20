@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useActionState, useEffect, useState, type ChangeEvent } from 'react';
+import { useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveCatalogAction, saveProductCatalogAction, type ProductSaveState } from '@/app/panel/catalog-actions';
 import { imageUrl, unwrap, type Media, type Product, type Relation } from '@/lib/strapi';
 import { PanelIcon } from '@/components/panel-shell';
+import { CategoryIcon } from '@/components/category-icon';
 import { SearchableSelect } from '@/components/searchable-select';
 import { PanelFeedback } from '@/components/panel-feedback';
 import Swal from 'sweetalert2';
@@ -20,7 +21,7 @@ export type CatalogEntry = Pick<Product, 'documentId' | 'nombre' | 'codigoIntern
   logo?: Relation<CatalogMedia>;
 };
 
-export function CatalogForm({ kind, entry, categories = [], brands = [], status = 'draft', errorMessage = '' }: { kind: 'productos' | 'categorias' | 'marcas'; entry: CatalogEntry | null; categories?: Option[]; brands?: Option[]; status?: 'draft' | 'published'; errorMessage?: string }) {
+export function CatalogForm({ kind, entry, categories = [], brands = [], status = 'draft', errorMessage = '', publishAfterSave = false }: { kind: 'productos' | 'categorias' | 'marcas'; entry: CatalogEntry | null; categories?: Option[]; brands?: Option[]; status?: 'draft' | 'published'; errorMessage?: string; publishAfterSave?: boolean }) {
   const router = useRouter();
   const [saveState, productAction, isSaving] = useActionState<ProductSaveState, FormData>(saveProductCatalogAction, null);
   const singular = kind === 'productos' ? 'producto' : kind === 'categorias' ? 'categoría' : 'marca';
@@ -28,6 +29,10 @@ export function CatalogForm({ kind, entry, categories = [], brands = [], status 
   const description = kind === 'productos' && Array.isArray(entry?.descripcion) ? entry.descripcion.flatMap((block) => block.children || []).map((child) => child.text || '').join('') : typeof entry?.descripcion === 'string' ? entry.descripcion : '';
   const currentCover = imageUrl(entry?.imagenPrincipal);
   const currentLogo = imageUrl(kind === 'marcas' ? entry?.logo : entry?.iconoImagen);
+  const [categoryIconPreview, setCategoryIconPreview] = useState<string | null>(currentLogo);
+  const [categoryIconName, setCategoryIconName] = useState(entry?.icono || '');
+  const [removeCategoryIcon, setRemoveCategoryIcon] = useState(false);
+  const categoryIconInputRef = useRef<HTMLInputElement>(null);
   const galleryValue = entry?.galeria;
   const currentGallery = (Array.isArray(galleryValue) ? galleryValue : galleryValue && 'data' in galleryValue ? galleryValue.data || [] : []).map((media) => unwrap<CatalogMedia>(media)).filter((media): media is CatalogMedia => Boolean(media));
   const currentBrand = entry?.marca as Option | null;
@@ -63,6 +68,22 @@ export function CatalogForm({ kind, entry, categories = [], brands = [], status 
   };
   const onGallerySelected = (event: ChangeEvent<HTMLInputElement>) => {
     setNewGalleryPreviews(Array.from(event.currentTarget.files || []).map((file) => URL.createObjectURL(file)));
+  };
+  const onCategoryIconSelected = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    if (!file) return;
+    if (!/\.(png|svg)$/i.test(file.name) || !['image/png', 'image/svg+xml'].includes(file.type)) {
+      event.currentTarget.value = '';
+      void Swal.fire({ icon: 'error', title: 'Formato no compatible', text: 'Seleccioná un archivo PNG o SVG.' });
+      return;
+    }
+    setRemoveCategoryIcon(false);
+    setCategoryIconPreview(URL.createObjectURL(file));
+  };
+  const onCategoryIconRemoved = () => {
+    setCategoryIconPreview(null);
+    setRemoveCategoryIcon(true);
+    if (categoryIconInputRef.current) categoryIconInputRef.current.value = '';
   };
   const updateFeature = (index: number, field: 'nombre' | 'valor', value: string) => {
     setFeatureRows((rows) => rows.map((row, rowIndex) => rowIndex === index ? { ...row, [field]: value } : row));
@@ -146,18 +167,47 @@ export function CatalogForm({ kind, entry, categories = [], brands = [], status 
     </div>;
   }
 
+  if (kind === 'categorias') {
+    return <div className="panel-catalog-page panel-category-editor-page">
+      <Link className="panel-catalog-back" href="/panel/categorias">← Volver a categorías</Link>
+      <div className="panel-page-heading panel-category-editor-heading">
+        <div><span>CATÁLOGO</span><h1>{entry ? 'Editar categoría' : 'Nueva categoría'}</h1><p>Completá la información de la categoría.</p></div>
+        <div><Link className="panel-catalog-secondary" href="/panel/categorias">Cancelar</Link><button className="panel-catalog-primary" type="submit" form="category-editor-form">Guardar categoría</button></div>
+      </div>
+      <form action={saveCatalogAction} className="panel-category-editor-form" id="category-editor-form">
+        <input type="hidden" name="kind" value="categorias"/>
+        <input type="hidden" name="status" value={status}/>
+        {publishAfterSave && <input type="hidden" name="publishAfterSave" value="true"/>}
+        {removeCategoryIcon && <input type="hidden" name="quitarIconoImagen" value="true"/>}
+        {entry?.documentId && <input type="hidden" name="documentId" value={entry.documentId}/>}
+        <section className="panel-category-editor-card panel-category-info-card">
+          <label>Nombre de la categoría *<input required minLength={2} maxLength={160} name="nombre" defaultValue={entry?.nombre || ''} placeholder="Ej. Muebles"/></label>
+          <label>Descripción<textarea name="descripcion" rows={7} maxLength={2000} defaultValue={description} placeholder="Ej. Sala, comedor, recámaras y más."/></label>
+        </section>
+        <section className="panel-category-editor-card panel-category-icon-card">
+          <h2>Ícono de la categoría</h2>
+          <div className="panel-category-icon-upload">
+            <div className="panel-category-icon-preview">{categoryIconPreview ? <Image src={categoryIconPreview} alt="Vista previa del ícono" width={150} height={150} unoptimized/> : <CategoryIcon name={categoryIconName || 'air-vent'} className="panel-category-preview-glyph"/>}</div>
+            <div className="panel-category-upload-actions"><label className="panel-catalog-primary panel-category-upload-button"><PanelIcon name="banner"/><span>{categoryIconPreview ? 'Cambiar ícono' : 'Seleccionar ícono'}<input ref={categoryIconInputRef} type="file" name="iconoImagen" accept="image/png,image/svg+xml,.png,.svg" onChange={onCategoryIconSelected}/></span></label>{categoryIconPreview && <button className="panel-catalog-secondary" type="button" onClick={onCategoryIconRemoved}>Quitar ícono</button>}<p>Formatos: PNG o SVG<br/>Tamaño sugerido: 512 × 512 px</p></div>
+          </div>
+          <label className="panel-category-icon-select">Ícono del catálogo<select required={!categoryIconPreview} name="icono" value={categoryIconName} onChange={(event) => setCategoryIconName(event.currentTarget.value)}><option value="">Seleccioná un ícono</option><option value="air-vent">Aire acondicionado</option><option value="archive">Armario</option><option value="cooking-pot">Artículos de cocina</option><option value="robot-vacuum">Aspiradora</option><option value="bike">Bicicleta</option><option value="speaker">Bocina</option><option value="coffee">Cafetera</option><option value="vault">Caja fuerte</option><option value="thermometer-snowflake">Cámara refrigerante</option><option value="bed-double">Cama</option><option value="utensils">Utensilios</option><option value="flame">Cocina</option><option value="fork-knife">Comedor</option><option value="snowflake">Congelador</option><option value="boom-box">Equipo de sonido</option><option value="egg-fried">Freidora</option><option value="washing-machine">Lavadora</option><option value="table-2">Mesa</option><option value="microwave">Microondas</option><option value="tv">Televisor</option><option value="beef">Parrilla</option><option value="shirt">Plancha</option><option value="refrigerator">Refrigeradora</option><option value="sofa">Sala</option><option value="wind">Secadora</option><option value="fan">Ventilador</option></select></label>
+          <div className="panel-category-active-setting"><h3>Estado</h3><label className="product-switch"><input type="checkbox" name="activo" defaultChecked={entry?.activo ?? true}/><i/><span><b>Categoría activa</b><small>Las categorías activas se mostrarán en el catálogo de la tienda.</small></span></label></div>
+        </section>
+      </form>
+    </div>;
+  }
+
   return <div className="panel-catalog-page">
-    <Link className="panel-catalog-back" href={`/panel/${kind}`}>? Volver a {kind}</Link>
-    <div className="panel-page-heading"><span>CAT?LOGO</span><h1>{entry ? 'Editar' : 'Nueva'} {singular}</h1><p>Complet? los datos del registro. El contenido nuevo se guardar? como borrador.</p></div>
+    <Link className="panel-catalog-back" href={`/panel/${kind}`}>← Volver a {kind}</Link>
+    <div className="panel-page-heading"><span>CATÁLOGO</span><h1>{entry ? 'Editar' : 'Nueva'} {singular}</h1><p>Completá los datos del registro. El contenido nuevo se guardará como borrador.</p></div>
     <form action={saveCatalogAction} className="panel-catalog-form">
       <input type="hidden" name="kind" value={kind}/>{entry?.documentId && <input type="hidden" name="documentId" value={entry.documentId}/>}
-      <section className="panel-catalog-card"><h2>{kind === 'marcas' ? 'Informaci?n de la marca' : 'Informaci?n de la categor?a'}</h2>
+      <section className="panel-catalog-card"><h2>Información de la marca</h2>
         <label>Nombre *<input required minLength={2} name="nombre" defaultValue={entry?.nombre || ''}/></label>
-        {kind === 'categorias' && <label>?cono (nombre o clase opcional)<input name="icono" defaultValue={entry?.icono || ''}/></label>}
-        <label>Descripci?n<textarea name="descripcion" rows={4} defaultValue={description}/></label>
+        <label>Descripción<textarea name="descripcion" rows={4} defaultValue={description}/></label>
       </section>
-      <section className="panel-catalog-card"><h2>{kind === 'marcas' ? 'Logo de la marca' : '?cono de categor?a'}</h2>{currentLogo && <Image className="panel-catalog-logo-preview" src={currentLogo} alt="Imagen actual" width={360} height={200} unoptimized/>}<label>Seleccionar imagen<input type="file" name={kind === 'marcas' ? 'logo' : 'iconoImagen'} accept="image/*"/></label><small className="panel-catalog-muted">JPG, PNG o WebP; m?ximo 10 MB.</small></section>
-      <section className="panel-catalog-card"><h2>Estado y publicaci?n</h2><label className="panel-catalog-check"><input type="checkbox" name="activo" defaultChecked={entry?.activo ?? true}/> Registro activo y visible en el cat?logo</label>
+      <section className="panel-catalog-card"><h2>Logo de la marca</h2>{currentLogo && <Image className="panel-catalog-logo-preview" src={currentLogo} alt="Imagen actual" width={360} height={200} unoptimized/>}<label>Seleccionar imagen<input type="file" name="logo" accept="image/*"/></label><small className="panel-catalog-muted">JPG, PNG o WebP; máximo 10 MB.</small></section>
+      <section className="panel-catalog-card"><h2>Estado y publicación</h2><label className="panel-catalog-check"><input type="checkbox" name="activo" defaultChecked={entry?.activo ?? true}/> Registro activo y visible en el catálogo</label>
         <div className="panel-catalog-form-actions"><Link className="panel-catalog-secondary" href={`/panel/${kind}`}>Cancelar</Link><button className="panel-catalog-primary" type="submit">Guardar {singular}</button></div>
       </section>
     </form>

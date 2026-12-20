@@ -3,11 +3,14 @@ import Image from 'next/image';
 import { publishAction, unpublishAction } from '@/app/panel/catalog-actions';
 import { ProductRowActions } from '@/components/product-row-actions';
 import { ProductFilters } from '@/components/product-filters';
+import { CategoryFilters } from '@/components/category-filters';
+import { CategoryRowActions } from '@/components/category-row-actions';
+import { CategoryIcon } from '@/components/category-icon';
 import { PanelFeedback } from '@/components/panel-feedback';
 import { imageUrl, unwrap, type Media, type Relation } from '@/lib/strapi';
 
 type Row = {
-  documentId: string; nombre: string; publishedAt?: string | null; activo?: boolean; visiblePublico?: boolean; destacado?: boolean;
+  documentId: string; nombre: string; publishedAt?: string | null; estaPublicado?: boolean; activo?: boolean; visiblePublico?: boolean; destacado?: boolean; icono?: string;
   codigoInterno?: string; categoria?: { nombre?: string } | null; marca?: { nombre?: string } | null;
   precio?: number | string | null; mostrarPrecio?: boolean; descripcion?: string; cantidadProductos?: number;
   imagenPrincipal?: Relation<Media>; logo?: Relation<Media>; iconoImagen?: Relation<Media>;
@@ -31,9 +34,15 @@ export function CatalogList({ kind, title, description, data, pagination, status
     if (filters.activo) params.set('activo', filters.activo);
     return `?${params.toString()}`;
   };
+  const categoryHref = (page: number) => {
+    const params = new URLSearchParams({ page: String(page) });
+    if (q) params.set('q', q);
+    if (filters.activo) params.set('activo', filters.activo);
+    return `?${params.toString()}`;
+  };
 
   return <div className={`panel-catalog-page ${kind === 'productos' ? 'product-list-page' : ''}`}>
-    <PanelFeedback show={saved} variant="success"/>
+    <PanelFeedback show={saved} variant="success" title={kind === 'categorias' ? 'Categoría guardada correctamente' : kind === 'marcas' ? 'Marca guardada correctamente' : 'Producto guardado correctamente'}/>
     <div className="panel-page-heading panel-catalog-heading">
       <div><span>CATÁLOGO</span><h1>{title}</h1><p>{description}</p></div>
       <Link className="panel-catalog-primary" href={`/panel/${kind}/nuevo`}>＋ Nuevo {singular}</Link>
@@ -63,6 +72,25 @@ export function CatalogList({ kind, title, description, data, pagination, status
         <div className="panel-catalog-pagination"><span>Mostrando {pagination?.total ? (pagination.page - 1) * pagination.pageSize + 1 : 0}–{pagination ? Math.min(pagination.page * pagination.pageSize, pagination.total) : data.length} de {pagination?.total ?? data.length} productos</span>{pagination && pagination.pageCount > 1 && <nav aria-label="Paginación de productos"><div>{pagination.page > 1 && <Link href={pageHref(pagination.page - 1)} aria-label="Página anterior">‹</Link>}<span>{pagination.page}</span>{pagination.page < pagination.pageCount && <Link href={pageHref(pagination.page + 1)} aria-label="Página siguiente">›</Link>}</div></nav>}</div>
       </div>
       {status === 'draft' && <p className="panel-catalog-hint">Los cambios se guardan como borrador. Publicá el producto para reflejarlo en el sitio.</p>}
+    </> : kind === 'categorias' ? <>
+      <CategoryFilters key={`${q}|${filters.activo}`} q={q} active={filters.activo}/>
+      <div className="panel-category-table-wrap">
+        <table className="panel-category-table">
+          <thead><tr><th>Categoría</th><th>Descripción</th><th>Productos</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>{data.map((item) => {
+            const icon = imageUrl(unwrap(item.iconoImagen));
+            return <tr key={item.documentId}>
+              <td><div className="panel-category-name">{icon ? <Image src={icon} alt={`Ícono de ${item.nombre}`} width={44} height={44} unoptimized/> : <span className="panel-category-icon-fallback"><CategoryIcon name={item.icono}/></span>}<strong>{item.nombre}</strong></div></td>
+              <td className="panel-category-description">{item.descripcion || '—'}</td>
+              <td className="panel-category-count">{item.cantidadProductos ?? 0}</td>
+              <td><span className={`panel-category-state ${item.activo ? 'is-active' : 'is-inactive'}`}>{item.activo ? 'Activa' : 'Inactiva'}</span></td>
+              <td><CategoryRowActions id={item.documentId} published={Boolean(item.estaPublicado)}/></td>
+            </tr>;
+          })}
+          {!data.length && <tr><td colSpan={5} className="panel-catalog-empty"><b>No hay categorías en esta vista</b><span>Probá cambiar la búsqueda o el estado.</span></td></tr>}</tbody>
+        </table>
+        <div className="panel-catalog-pagination"><span>Mostrando {pagination?.total ? (pagination.page - 1) * pagination.pageSize + 1 : 0}–{pagination ? Math.min(pagination.page * pagination.pageSize, pagination.total) : data.length} de {pagination?.total ?? data.length} categorías</span>{pagination && pagination.pageCount > 1 && <nav aria-label="Paginación de categorías"><div>{pagination.page > 1 && <Link href={categoryHref(pagination.page - 1)} aria-label="Página anterior">‹</Link>}<span>{pagination.page}</span>{pagination.page < pagination.pageCount && <Link href={categoryHref(pagination.page + 1)} aria-label="Página siguiente">›</Link>}</div></nav>}</div>
+      </div>
     </> : <>
       <form className="panel-catalog-filters" method="get">
         <label className="panel-catalog-search"><span aria-hidden="true">⌕</span><input name="q" defaultValue={q} placeholder={`Buscar ${singular} por nombre…`} /></label>

@@ -7,5 +7,5 @@ export default async function EditarCategoriaPage({ params, searchParams }: { pa
   const query = await searchParams;
   let entry: CatalogEntry;
   try { entry = await panelData<CatalogEntry>(`/admin/categorias/${encodeURIComponent(documentId)}?status=${query.status === 'published' ? 'published' : 'draft'}`); } catch { notFound(); }
-  return <CatalogForm kind="categorias" entry={entry}/>;
+  return <CatalogForm kind="categorias" entry={entry} publishAfterSave={query.publishAfterSave === 'true'}/>;
 }

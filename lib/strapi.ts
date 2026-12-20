@@ -21,14 +21,15 @@ async function request<T>(path: string): Promise<T | null> {
 }
 
 export async function loadHome() {
-  const [homeResponse, businessResponse] = await Promise.all([
-    request<{ data?: Partial<HomeData> }>('/public/inicio?limiteBanners=5&limiteCategorias=8&limiteProductos=20&limiteMarcas=6&limiteSucursales=3'),
+  const [homeResponse, businessResponse, categoriesResponse] = await Promise.all([
+    request<{ data?: Partial<HomeData> }>('/public/inicio?limiteBanners=5&limiteCategorias=20&limiteProductos=20&limiteMarcas=6&limiteSucursales=3'),
     request<{ data?: Business }>('/negocio'),
+    request<{ data?: Category[] }>('/categorias?pagination[pageSize]=100&sort=nombre:asc&populate[iconoImagen]=true'),
   ]);
   const data = homeResponse?.data || {};
   return {
     home: {
-      banners: data.banners || [], categorias: data.categorias || [], productos: data.productos || [],
+      banners: data.banners || [], categorias: categoriesResponse?.data || data.categorias || [], productos: data.productos || [],
       marcas: data.marcas || [], sucursales: data.sucursales || [],
     } satisfies HomeData,
     business: businessResponse?.data || null,

@@ -22,10 +22,10 @@ async function send(kind: CatalogKind, id: string, action: string, method = 'POS
   });
   if (!response.ok) throw new Error(`No se pudo ${action} el/la ${LABEL[kind]} (${response.status}).`);
   revalidatePath(`/panel/${kind}`);
-  if (kind === 'productos') {
+  if (kind === 'productos' || kind === 'categorias') {
     revalidatePath('/', 'page');
     revalidatePath('/productos', 'page');
-    revalidatePath('/productos/[documentId]', 'page');
+    if (kind === 'productos') revalidatePath('/productos/[documentId]', 'page');
   }
   return user;
 }
@@ -123,10 +123,14 @@ async function persistCatalogAction(formData: FormData, token: string) {
   const selectedGalleryCount = formData.getAll('galeria').filter((file) => file instanceof File && file.size > 0).length;
   const existingGallery = formData.getAll('galeriaActual').map((value) => Number(value)).filter((value) => Number.isInteger(value) && value > 0);
   const existingGalleryCount = existingGallery.length;
+  if (kind === 'categorias' && formData.get('quitarIconoImagen') === 'true') data.iconoImagen = null;
   if (kind === 'productos' && selectedGalleryCount + existingGalleryCount > 4) throw new Error('La galería admite hasta cuatro imágenes adicionales.');
   for (const field of mediaFields) {
     for (const file of formData.getAll(field)) {
       if (!(file instanceof File) || file.size === 0) continue;
+      if (kind === 'categorias' && field === 'iconoImagen' && (!/\.(png|svg)$/i.test(file.name) || !['image/png', 'image/svg+xml'].includes(file.type))) {
+        throw new Error('El ícono de categoría debe ser un archivo PNG o SVG.');
+      }
       if (!file.type.startsWith('image/')) throw new Error('Seleccioná únicamente archivos de imagen.');
       if (file.size > 10 * 1024 * 1024) throw new Error('Cada imagen debe pesar como máximo 10 MB.');
       uploads.append('files', file, file.name);
@@ -151,7 +155,9 @@ async function persistCatalogAction(formData: FormData, token: string) {
     else data.iconoImagen = media[0]?.id;
   }
   if (kind === 'productos' && !uploadCount) data.galeria = { set: existingGallery };
-  const endpoint = `${getApiUrl()}/admin/${kind}${id ? `/${encodeURIComponent(id)}${kind === 'productos' ? `?status=${status}` : ''}` : ''}`;
+  const categoryPublish = kind === 'categorias' && formData.get('publishAfterSave') === 'true';
+  const query = kind === 'productos' ? `?status=${status}` : kind === 'categorias' ? `?status=${status}${categoryPublish ? '&publishAfterSave=true' : ''}` : '';
+  const endpoint = `${getApiUrl()}/admin/${kind}${id ? `/${encodeURIComponent(id)}${query}` : ''}`;
   const response = await fetch(endpoint, {
     method: id ? 'PUT' : 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -163,10 +169,10 @@ async function persistCatalogAction(formData: FormData, token: string) {
     throw new Error(error?.error?.message || `No se pudo guardar el contenido (HTTP ${response.status}).`);
   }
   revalidatePath(`/panel/${kind}`);
-  if (kind === 'productos') {
+  if (kind === 'productos' || kind === 'categorias') {
     revalidatePath('/', 'page');
     revalidatePath('/productos', 'page');
-    revalidatePath('/productos/[documentId]', 'page');
+    if (kind === 'productos') revalidatePath('/productos/[documentId]', 'page');
   }
 }
 

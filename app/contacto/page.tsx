@@ -2,8 +2,9 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import ContactForm from '@/components/contact-form';
+import BranchCarousel from '@/components/branch-carousel';
 import { PublicFooter, PublicHeader } from '@/components/site-chrome';
-import { imageUrl, loadContactContent, unwrap, whatsappUrl, type Branch } from '@/lib/strapi';
+import { imageUrl, loadContactContent, unwrap, whatsappUrl } from '@/lib/strapi';
 import { DEFAULT_SITE_CONTACT } from '@/lib/site-contact';
 
 export const metadata: Metadata = {
@@ -41,21 +42,6 @@ function WhatsAppChatPreview({ businessName }: { businessName: string }) {
     <small className="chat-preview-note">Vista ilustrativa de atención</small>
   </aside>;
 }
-function BranchMosaic({ branches }: { branches: Branch[] }) {
-  if (!branches.length) {
-    const mapPoint = '13.344274,-88.439244';
-    const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapPoint)}`;
-    return <div className="branch-map-card">
-      <div className="branch-map-viewport">
-        <iframe title="Mapa de Casa Matriz en Usulután" src={`https://www.google.com/maps?q=${mapPoint}&z=16&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/>
-        <span className="branch-map-label"><Icon kind="pin"/><span><b>Casa Matriz</b><small>Usulután, El Salvador</small></span></span>
-        <a className="branch-map-action" href={directionsUrl} target="_blank" rel="noreferrer">Cómo llegar <span aria-hidden="true">↗</span></a>
-      </div>
-      <div className="branch-map-address"><span className="branch-map-address-icon"><Icon kind="pin"/></span><span><b>Visítanos en Usulután</b><small>{DEFAULT_SITE_CONTACT.address}</small></span></div>
-    </div>;
-  }
-  return <div className="branch-mosaic">{branches.slice(0, 5).map((branch, index) => <a href={branch.latitud && branch.longitud ? `https://www.google.com/maps?q=${branch.latitud},${branch.longitud}` : '#canales'} className={`branch-mosaic-item branch-mosaic-${index}`} key={branch.documentId || branch.nombre}><span className="branch-mosaic-pin"><Icon kind="pin"/></span><strong>{branch.nombre}</strong><small>{branch.ciudad}</small></a>)}</div>;
-}
 async function ContactPageContent() {
   const { business, branches } = await loadContactContent();
   const whatsapp = business?.whatsapp || branches[0]?.telefono || DEFAULT_SITE_CONTACT.whatsapp;
@@ -66,11 +52,12 @@ async function ContactPageContent() {
   const socialLinks = (business?.redesSociales || []).filter((item) => item.activo && item.url);
   const social = socialLinks.length ? socialLinks : [{ nombre: DEFAULT_SITE_CONTACT.facebookName, url: DEFAULT_SITE_CONTACT.facebookUrl }];
   const institutionalImage = imageUrl(unwrap(business?.imagenInstitucional));
+  const carouselItems = branches.slice(0, 5).map((branch) => ({ name: branch.nombre, city: branch.ciudad || 'El Salvador', image: imageUrl(branch.imagen) }));
   return <>
     <PublicHeader business={business} active="contacto"/>
     <main className="contact-page">
-      <section className="contact-hero"><div className="contact-hero-inner"><div className="contact-hero-copy"><Kicker number="01">CONTACTO</Kicker><h1>Contáctanos</h1><p>Estamos para ayudarte. Puedes comunicarte con nosotros a través de nuestros canales de atención o enviarnos un mensaje.</p><div className="contact-hero-actions">{waLink && <a className="contact-wa-button" href={waLink} target="_blank" rel="noreferrer"><Icon kind="whatsapp"/> Escribir por WhatsApp</a>}<a className="contact-light-button" href="#canales"><Icon kind="pin"/> Ver sucursales</a></div></div><WhatsAppChatPreview businessName={business?.nombre || 'El Mundo del Hogar'}/></div></section>
-      <section className="contact-about"><div className="contact-about-inner"><div className="branch-collage"><BranchMosaic branches={branches}/></div><div className="about-copy"><Kicker number="02">NOSOTROS</Kicker><h2>Sobre nosotros</h2><p className="about-lead">{business?.textoPrincipal || business?.descripcion || 'En El Mundo del Hogar nos dedicamos a ofrecer productos de calidad para tu hogar, con las mejores marcas, atención personalizada y precios accesibles.'}</p><p>{business?.textoSecundario || 'Trabajamos para acompañar a las familias salvadoreñas con soluciones para cada espacio del hogar, brindando atención cercana y personalizada.'}</p>{business?.eslogan && <strong className="business-slogan">◆ {business.eslogan}</strong>}</div>{institutionalImage && <div className="institutional-image" style={{ backgroundImage: `url("${institutionalImage}")` }} role="img" aria-label="Imagen institucional de El Mundo del Hogar"/>}</div></section>
+      <section className="contact-hero"><div className="contact-hero-inner"><div className="contact-hero-copy"><Kicker number="01">CONTACTO</Kicker><h1>Contáctanos</h1><p>Estamos para ayudarte. Puedes comunicarte con nosotros a través de nuestros canales de atención o enviarnos un mensaje.</p><div className="contact-hero-actions">{waLink && <a className="contact-wa-button" href={waLink} target="_blank" rel="noreferrer"><Icon kind="whatsapp"/> Escribir por WhatsApp</a>}<a className="contact-light-button" href="/sucursales"><Icon kind="pin"/> Ver sucursales</a></div></div><WhatsAppChatPreview businessName={business?.nombre || 'El Mundo del Hogar'}/></div></section>
+      <section className="contact-about"><div className="contact-about-inner"><div className="branch-collage"><BranchCarousel items={carouselItems}/></div><div className="about-copy"><Kicker number="02">CONÓCENOS</Kicker><h2>Sobre nosotros</h2><p className="about-lead">{business?.textoPrincipal || business?.descripcion || 'En El Mundo del Hogar nos dedicamos a ofrecer productos de calidad para tu hogar, con las mejores marcas, atención personalizada y precios accesibles.'}</p><p>{business?.textoSecundario || 'Trabajamos para acompañar a las familias salvadoreñas con soluciones para cada espacio del hogar, brindando atención cercana y personalizada.'}</p>{business?.eslogan && <strong className="business-slogan">◆ {business.eslogan}</strong>}</div>{institutionalImage && <div className="institutional-image" style={{ backgroundImage: `url("${institutionalImage}")` }} role="img" aria-label="Imagen institucional de El Mundo del Hogar"/>}</div></section>
       <section className="values-section"><div className="container"><Kicker number="03">NUESTRO VALOR</Kicker><h2>Lo que nos hace diferentes</h2><p className="values-intro">Trabajamos cada día para brindarte una mejor experiencia de compra.</p><div className="value-grid"><article><div className="value-icon"><Icon kind="star"/></div><h3>Productos de calidad</h3><p>Las mejores marcas para tu hogar.</p></article><article><div className="value-icon"><Icon kind="truck"/></div><h3>Variedad en un solo lugar</h3><p>Electrodomésticos, muebles, tecnología y más.</p></article><article><div className="value-icon"><Icon kind="heart"/></div><h3>Atención personalizada</h3><p>Te acompañamos en cada paso de tu compra.</p></article><article><div className="value-icon"><Icon kind="shield"/></div><h3>Confianza y respaldo</h3><p>Comprometidos con tu satisfacción.</p></article></div></div></section>
       <section className="contact-details" id="canales"><div className="contact-details-inner"><div className="channels-column"><Kicker number="04">CONTÁCTANOS</Kicker><h2>Nuestros canales de atención</h2><p className="channels-intro">Elige la forma que prefieras para comunicarte con nosotros.</p><div className="channel-list">
         {waLink ? <a className="channel-item" href={waLink} target="_blank" rel="noreferrer"><span className="channel-icon green"><Icon kind="whatsapp"/></span><span><b>WhatsApp</b><small>{whatsapp}</small><em>La forma más rápida de consultar</em></span></a> : <div className="channel-item"><span className="channel-icon green"><Icon kind="whatsapp"/></span><span><b>WhatsApp</b><small>Información por confirmar</small></span></div>}

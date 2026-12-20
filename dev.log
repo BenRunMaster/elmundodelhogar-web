@@ -1,0 +1,18 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.47:3000
+✓ Ready in 516ms
+✓ Running next.config.ts took 85ms
+Creating turbopack project { dir: 'D:\\Horas Sociales Esit\\elmundodelhogar-web', testMode: true }
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ✓ agentFeedback
+
+ GET /sucursales 200 in 459ms (next.js: 171ms, application-code: 288ms)
+ GET /sucursales 200 in 98ms (next.js: 1.5ms, application-code: 97ms)
+✓ Compiled in 221ms
+ GET /sucursales 200 in 140ms (next.js: 2ms, application-code: 137ms)
+ GET /sucursales 200 in 101ms (next.js: 1.4ms, application-code: 100ms)
+ GET /sucursales 200 in 161ms (next.js: 1.8ms, application-code: 159ms)
+[?25h

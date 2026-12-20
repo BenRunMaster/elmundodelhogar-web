@@ -1,11 +1,11 @@
 export type Media = { url?: string | null; alternativeText?: string | null; data?: Media | null } | null;
 export type Relation<T> = T | { data?: T | null } | null;
-export type Category = { documentId?: string; nombre?: string; descripcion?: string; iconoImagen?: Relation<Media> };
+export type Category = { documentId?: string; nombre?: string; descripcion?: string; icono?: string; iconoImagen?: Relation<Media> };
 export type Brand = { documentId?: string; nombre?: string; logo?: Relation<Media> };
 export type DescriptionBlock = { type?: string; children?: { text?: string }[] };
 export type Product = { documentId?: string; nombre?: string; codigoInterno?: string; descripcion?: DescriptionBlock[]; caracteristicas?: { nombre?: string; valor?: string }[]; categoria?: Relation<Category>; marca?: Relation<Brand>; imagenPrincipal?: Relation<Media>; galeria?: Relation<Media>[] | { data?: Media[] }; precio?: number | string; mostrarPrecio?: boolean; disponibilidad?: 'Disponible' | 'Consultar en tienda'; activo?: boolean; destacado?: boolean };
 export type Banner = { titulo?: string; imagen?: Relation<Media>; enlaceDestino?: string };
-export type Branch = { documentId?: string; nombre?: string; ciudad?: string; telefono?: string; direccion?: string; latitud?: number; longitud?: number; diasAtencion?: string; horaApertura?: string; horaCierre?: string };
+export type Branch = { documentId?: string; nombre?: string; ciudad?: string; telefono?: string; direccion?: string; latitud?: number; longitud?: number; diasAtencion?: string; horaApertura?: string; horaCierre?: string; orden?: number; imagen?: Relation<Media> };
 export type Business = { nombre?: string; eslogan?: string; logo?: Relation<Media>; imagenInstitucional?: Relation<Media>; textoPrincipal?: string; textoSecundario?: string; direccion?: string; descripcion?: string; telefono?: string; correoContacto?: string; horarioAtencion?: string; whatsapp?: string; redesSociales?: { nombre?: string; url?: string; activo?: boolean }[] };
 export type HomeData = { banners: Banner[]; categorias: Category[]; productos: Product[]; marcas: Brand[]; sucursales: Branch[] };
 export type CatalogResult = { productos: Product[]; categorias: Category[]; marcas: Brand[]; pagination: { page: number; pageSize: number; pageCount: number; total: number } };
@@ -22,7 +22,7 @@ async function request<T>(path: string): Promise<T | null> {
 
 export async function loadHome() {
   const [homeResponse, businessResponse] = await Promise.all([
-    request<{ data?: Partial<HomeData> }>('/public/inicio?limiteBanners=5&limiteCategorias=6&limiteProductos=4&limiteMarcas=6&limiteSucursales=3'),
+    request<{ data?: Partial<HomeData> }>('/public/inicio?limiteBanners=5&limiteCategorias=8&limiteProductos=4&limiteMarcas=6&limiteSucursales=3'),
     request<{ data?: Business }>('/negocio'),
   ]);
   const data = homeResponse?.data || {};
@@ -40,7 +40,7 @@ export const publicApiBase = (process.env.NEXT_PUBLIC_STRAPI_API_URL || process.
 export async function loadContactContent() {
   const [businessResponse, branchesResponse] = await Promise.all([
     request<{ data?: Business }>('/negocio'),
-    request<{ data?: Branch[] }>('/sucursales?pagination[pageSize]=100'),
+    request<{ data?: Branch[] }>('/sucursales?pagination[pageSize]=100&populate[imagen]=true'),
   ]);
   return { business: businessResponse?.data || null, branches: branchesResponse?.data || [] };
 }

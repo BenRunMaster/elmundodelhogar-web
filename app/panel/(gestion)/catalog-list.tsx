@@ -6,6 +6,8 @@ import { ProductFilters } from '@/components/product-filters';
 import { CategoryFilters } from '@/components/category-filters';
 import { CategoryRowActions } from '@/components/category-row-actions';
 import { CategoryIcon } from '@/components/category-icon';
+import { BrandFilters } from '@/components/brand-filters';
+import { BrandRowActions } from '@/components/brand-row-actions';
 import { PanelFeedback } from '@/components/panel-feedback';
 import { imageUrl, unwrap, type Media, type Relation } from '@/lib/strapi';
 
@@ -35,6 +37,12 @@ export function CatalogList({ kind, title, description, data, pagination, status
     return `?${params.toString()}`;
   };
   const categoryHref = (page: number) => {
+    const params = new URLSearchParams({ page: String(page) });
+    if (q) params.set('q', q);
+    if (filters.activo) params.set('activo', filters.activo);
+    return `?${params.toString()}`;
+  };
+  const brandHref = (page: number) => {
     const params = new URLSearchParams({ page: String(page) });
     if (q) params.set('q', q);
     if (filters.activo) params.set('activo', filters.activo);
@@ -90,6 +98,25 @@ export function CatalogList({ kind, title, description, data, pagination, status
           {!data.length && <tr><td colSpan={5} className="panel-catalog-empty"><b>No hay categorías en esta vista</b><span>Probá cambiar la búsqueda o el estado.</span></td></tr>}</tbody>
         </table>
         <div className="panel-catalog-pagination"><span>Mostrando {pagination?.total ? (pagination.page - 1) * pagination.pageSize + 1 : 0}–{pagination ? Math.min(pagination.page * pagination.pageSize, pagination.total) : data.length} de {pagination?.total ?? data.length} categorías</span>{pagination && pagination.pageCount > 1 && <nav aria-label="Paginación de categorías"><div>{pagination.page > 1 && <Link href={categoryHref(pagination.page - 1)} aria-label="Página anterior">‹</Link>}<span>{pagination.page}</span>{pagination.page < pagination.pageCount && <Link href={categoryHref(pagination.page + 1)} aria-label="Página siguiente">›</Link>}</div></nav>}</div>
+      </div>
+    </> : kind === 'marcas' ? <>
+      <BrandFilters key={`${q}|${filters.activo}`} q={q} active={filters.activo}/>
+      <div className="panel-category-table-wrap">
+        <table className="panel-category-table panel-brand-table">
+          <thead><tr><th>Nombre de la marca</th><th>Descripción</th><th>Productos</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>{data.map((item) => {
+            const published = item.estaPublicado ?? Boolean(item.publishedAt);
+            return <tr key={item.documentId}>
+              <td><strong className="panel-brand-name">{item.nombre}</strong></td>
+              <td className="panel-category-description">{item.descripcion || '—'}</td>
+              <td className="panel-category-count">{item.cantidadProductos ?? 0}</td>
+              <td><span className={`panel-category-state ${item.activo ? 'is-active' : 'is-inactive'}`}>{item.activo ? 'Activa' : 'Inactiva'}</span></td>
+              <td><BrandRowActions id={item.documentId} published={published}/></td>
+            </tr>;
+          })}
+          {!data.length && <tr><td colSpan={5} className="panel-catalog-empty"><b>No hay marcas en esta vista</b><span>Probá cambiar la búsqueda o el estado.</span></td></tr>}</tbody>
+        </table>
+        <div className="panel-catalog-pagination"><span>Mostrando {pagination?.total ? (pagination.page - 1) * pagination.pageSize + 1 : 0}–{pagination ? Math.min(pagination.page * pagination.pageSize, pagination.total) : data.length} de {pagination?.total ?? data.length} marcas</span>{pagination && pagination.pageCount > 1 && <nav aria-label="Paginación de marcas"><div>{pagination.page > 1 && <Link href={brandHref(pagination.page - 1)} aria-label="Página anterior">‹</Link>}<span>{pagination.page}</span>{pagination.page < pagination.pageCount && <Link href={brandHref(pagination.page + 1)} aria-label="Página siguiente">›</Link>}</div></nav>}</div>
       </div>
     </> : <>
       <form className="panel-catalog-filters" method="get">

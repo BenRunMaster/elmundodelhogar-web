@@ -57,6 +57,13 @@
 .panel-category-upload-button input { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .panel-category-upload-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
 .panel-category-upload-actions p { flex-basis:100%; }
+.panel-brand-logo-preview>img { padding:16px; object-fit:contain; }
+.panel-brand-logo-thumb { display:block; width:78px; height:48px; border:1px solid #334965; border-radius:8px; padding:5px; object-fit:contain; background:#18283c; }
+.panel-brand-logo-empty { display:grid; width:78px; height:48px; place-items:center; border:1px dashed #405570; border-radius:8px; color:#89a3c2; background:#162438; }
+.panel-brand-logo-empty svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.panel-brand-name { color:#edf4ff; font-size:13px; }
+.panel-brand-table .panel-category-description { max-width:340px; white-space:normal; }
+.panel-brand-editor-form { grid-template-columns:minmax(0,1fr); max-width:1080px; }
 .panel-category-icon-upload p { margin:10px 0 0; color:#9aabc2; font-size:12px; line-height:1.6; }
 .panel-category-active-setting { margin-top:25px; border-top:1px solid #29394f; padding-top:19px; }
 .panel-category-active-setting h3 { margin:0 0 15px; color:#e7effb; font-size:15px; }

@@ -1,12 +1,12 @@
-export type Media = { url?: string | null; alternativeText?: string | null; data?: Media | null } | null;
+export type Media = { name?: string; url?: string | null; alternativeText?: string | null; data?: Media | null } | null;
 export type Relation<T> = T | { data?: T | null } | null;
 export type Category = { documentId?: string; nombre?: string; descripcion?: string; icono?: string; iconoImagen?: Relation<Media> };
 export type Brand = { documentId?: string; nombre?: string; logo?: Relation<Media> };
 export type DescriptionBlock = { type?: string; children?: { text?: string }[] };
 export type Product = { documentId?: string; nombre?: string; codigoInterno?: string; descripcion?: DescriptionBlock[]; caracteristicas?: { nombre?: string; valor?: string }[]; categoria?: Relation<Category>; marca?: Relation<Brand>; imagenPrincipal?: Relation<Media>; galeria?: Relation<Media>[] | { data?: Media[] }; precio?: number | string; mostrarPrecio?: boolean; disponibilidad?: 'Disponible' | 'Consultar en tienda'; activo?: boolean; destacado?: boolean };
-export type Banner = { titulo?: string; imagen?: Relation<Media>; enlaceDestino?: string };
-export type Branch = { documentId?: string; nombre?: string; ciudad?: string; telefono?: string; direccion?: string; latitud?: number; longitud?: number; diasAtencion?: string; horaApertura?: string; horaCierre?: string; orden?: number; imagen?: Relation<Media> };
-export type Business = { nombre?: string; eslogan?: string; logo?: Relation<Media>; imagenInstitucional?: Relation<Media>; textoPrincipal?: string; textoSecundario?: string; direccion?: string; descripcion?: string; telefono?: string; correoContacto?: string; horarioAtencion?: string; whatsapp?: string; redesSociales?: { nombre?: string; url?: string; activo?: boolean }[] };
+export type Banner = { documentId:string; titulo:string; descripcion?: string; imagen?: Relation<Media>; imagenMovil?: Relation<Media>; enlaceDestino?: string; ordenVisualizacion:number;activo:boolean; diseno?: import('./banner').Design };
+export type Branch = { documentId?: string; nombre?: string; ciudad?: string; telefono?: string; direccion?: string; googleMapsUrl?: string | null; diasAtencion?: string; horaApertura?: string; horaCierre?: string; orden?: number; imagen?: Relation<Media> };
+export type Business = { ciudad?: string; valores?: { titulo: string; descripcion: string }[]; nombre?: string; logo?: Relation<Media>; textoPrincipal?: string; textoSecundario?: string; direccion?: string; descripcion?: string; telefono?: string; correoContacto?: string; whatsapp?: string; redesSociales?: { nombre?: string; url?: string; activo?: boolean }[] };
 export type HomeData = { banners: Banner[]; categorias: Category[]; productos: Product[]; marcas: Brand[]; sucursales: Branch[] };
 export type CatalogResult = { productos: Product[]; categorias: Category[]; marcas: Brand[]; pagination: { page: number; pageSize: number; pageCount: number; total: number } };
 
@@ -21,16 +21,17 @@ async function request<T>(path: string): Promise<T | null> {
 }
 
 export async function loadHome() {
-  const [homeResponse, businessResponse, categoriesResponse] = await Promise.all([
-    request<{ data?: Partial<HomeData> }>('/public/inicio?limiteBanners=5&limiteCategorias=20&limiteProductos=20&limiteMarcas=6&limiteSucursales=3'),
+  const [homeResponse, businessResponse, categoriesResponse, brandsResponse] = await Promise.all([
+    request<{ data?: Partial<HomeData> }>('/public/inicio?limiteBanners=20&limiteCategorias=20&limiteProductos=20&limiteMarcas=6&limiteSucursales=3'),
     request<{ data?: Business }>('/negocio'),
     request<{ data?: Category[] }>('/categorias?pagination[pageSize]=100&sort=nombre:asc&populate[iconoImagen]=true'),
+    request<{ data?: Brand[] }>('/marcas?pagination[pageSize]=100&sort=nombre:asc'),
   ]);
   const data = homeResponse?.data || {};
   return {
     home: {
       banners: data.banners || [], categorias: categoriesResponse?.data || data.categorias || [], productos: data.productos || [],
-      marcas: data.marcas || [], sucursales: data.sucursales || [],
+      marcas: brandsResponse?.data || data.marcas || [], sucursales: data.sucursales || [],
     } satisfies HomeData,
     business: businessResponse?.data || null,
   };

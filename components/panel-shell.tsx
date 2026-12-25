@@ -41,7 +41,7 @@ const groups: { title?: string; items: { title: string; href: string; permission
   ] },
   { title: 'Negocio', items: [
     { title: 'Sucursales', href: '/panel/sucursales', permission: 'sucursales', icon: 'branch' },
-    { title: 'Información del negocio', href: '/panel/informacion-negocio', permission: 'informacionNegocio', icon: 'info' },
+    { title: 'Información del\nnegocio', href: '/panel/informacion-negocio', permission: 'informacionNegocio', icon: 'info' },
   ] },
   { title: 'Administración', items: [{ title: 'Usuarios', href: '/panel/usuarios', permission: 'usuarios', icon: 'users' }] },
 ];
@@ -55,7 +55,7 @@ export function PanelShell({ user, children }: { user: PanelUser; children: Reac
         {groups.map((group, index) => {
           const items = group.items.filter((item) => !item.permission || user.permisos[item.permission]);
           if (!items.length) return null;
-          return <section className="panel-nav-group" key={group.title || index}>{group.title && <h2>{group.title}</h2>}{items.map((item) => <Link key={item.href} href={item.href} className={`panel-nav-link ${pathname === item.href ? 'is-current' : ''}`} aria-current={pathname === item.href ? 'page' : undefined}><span className="panel-nav-icon"><PanelIcon name={item.icon}/></span>{item.title}</Link>)}</section>;
+          return <section className="panel-nav-group" key={group.title || index}>{group.title && <h2>{group.title}</h2>}{items.map((item) => <Link key={item.href} href={item.href} className={`panel-nav-link ${pathname === item.href ? 'is-current' : ''}`} aria-current={pathname === item.href ? 'page' : undefined}><span className="panel-nav-icon"><PanelIcon name={item.icon}/></span>{item.permission === 'informacionNegocio' ? <div style={{ whiteSpace: 'pre', lineHeight: 1.35 }}>{item.title}</div> : item.title}</Link>)}</section>;
         })}
       </nav>
       <form action={logoutAction}><button className="panel-logout"><PanelIcon name="logout"/><span>Cerrar sesión</span></button></form>

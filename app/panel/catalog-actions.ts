@@ -22,7 +22,7 @@ async function send(kind: CatalogKind, id: string, action: string, method = 'POS
   });
   if (!response.ok) throw new Error(`No se pudo ${action} el/la ${LABEL[kind]} (${response.status}).`);
   revalidatePath(`/panel/${kind}`);
-  if (kind === 'productos' || kind === 'categorias') {
+  if (kind === 'productos' || kind === 'categorias' || kind === 'marcas') {
     revalidatePath('/', 'page');
     revalidatePath('/productos', 'page');
     if (kind === 'productos') revalidatePath('/productos/[documentId]', 'page');
@@ -169,7 +169,7 @@ async function persistCatalogAction(formData: FormData, token: string) {
     throw new Error(error?.error?.message || `No se pudo guardar el contenido (HTTP ${response.status}).`);
   }
   revalidatePath(`/panel/${kind}`);
-  if (kind === 'productos' || kind === 'categorias') {
+  if (kind === 'productos' || kind === 'categorias' || kind === 'marcas') {
     revalidatePath('/', 'page');
     revalidatePath('/productos', 'page');
     if (kind === 'productos') revalidatePath('/productos/[documentId]', 'page');

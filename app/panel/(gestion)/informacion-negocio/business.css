@@ -1,0 +1,105 @@
+.business-grid,
+.business-pair,
+.business-network {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.business-wide {
+  grid-column: 1/-1;
+}
+.business-tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.business-bottom {
+  justify-content: flex-end;
+  margin: 20px 0;
+}
+.business-tools h2 {
+  margin-right: auto !important;
+}
+.business-editor .panel-category-editor-card h2 {
+  margin: 0;
+}
+.business-editor small {
+  font-size: 12px;
+  color: #a6bbd5;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.business-editor label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  align-content: start;
+  color: #adbbce;
+  font-size: 13px;
+  font-weight: 750;
+}
+.business-editor .panel-category-info-card textarea {
+  min-height: 92px;
+}
+.business-editor .business-network {
+  grid-template-columns: minmax(140px, 1fr) minmax(180px, 3fr) auto auto;
+  align-items: end;
+}
+.business-editor select {
+  min-height: 46px;
+  border: 1px solid #35465e;
+  border-radius: 9px;
+  color: #edf4ff;
+  background: #0b1524;
+  padding: 0 10px;
+}
+.business-editor .business-check {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+}
+.business-editor .business-check input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  accent-color: #3189eb;
+}
+
+.business-alert {
+  position: sticky;
+  top: 86px;
+  z-index: 2;
+  background: #492930;
+  color: #ffd6db;
+  padding: 14px;
+  border-radius: 10px;
+}
+.business-editor input {
+  min-width: 0;
+}
+@media (max-width: 1050px) {
+  .business-grid,
+  .business-editor .business-network {
+    grid-template-columns: 1fr;
+  }
+  .business-editor .panel-catalog-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 640px) {
+  .business-pair,
+  .business-editor .business-network,
+  .business-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .business-tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

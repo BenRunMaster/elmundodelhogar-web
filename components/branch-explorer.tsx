@@ -9,7 +9,6 @@ export type BranchExplorerItem = {
   city: string;
   address: string;
   phone: string;
-  hours: string;
   image: string | null;
   whatsappUrl: string | null;
   directionsUrl: string;
@@ -23,9 +22,6 @@ function WhatsAppIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.7a8.1 8.1 0 0 1-12 7.1L4 20l1.2-4A8.1 8.1 0 1 1 20.2 11.7Z"/><path d="M9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.9 1.2 1.5 2.1 2 .2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.3.6-.1.5-.4 1-.8 1.3-.5.4-1.1.5-1.7.4-1-.2-2.3-.8-3.5-1.9-1.3-1.2-2.1-2.6-2.3-3.5-.2-.8 0-1.5.4-2.2.2-.3.4-.5.6-.6Z"/></svg>;
 }
 
-function ClockIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>;
-}
 
 export default function BranchExplorer({ branches }: { branches: BranchExplorerItem[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -57,7 +53,6 @@ export default function BranchExplorer({ branches }: { branches: BranchExplorerI
         <div className="branch-feature-facts">
           <p><span className="branch-fact-icon"><PinIcon/></span><span><small>Dirección</small>{active.address}</span></p>
           {active.phone && <p><span className="branch-fact-icon branch-phone-icon">☎</span><span><small>Llámanos</small><a href={`tel:${active.phone.replace(/[^+\d]/g, '')}`}>{active.phone}</a></span></p>}
-          {active.hours && <p><span className="branch-fact-icon"><ClockIcon/></span><span><small>Horario de atención</small>{active.hours}</span></p>}
         </div>
         <div className="branch-feature-actions">
           {active.whatsappUrl && <a className="branch-feature-whatsapp" href={active.whatsappUrl} target="_blank" rel="noreferrer"><WhatsAppIcon/> Consultar por WhatsApp</a>}

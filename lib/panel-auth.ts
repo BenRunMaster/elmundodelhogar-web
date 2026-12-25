@@ -32,7 +32,7 @@ export function getApiUrl() {
   return API_URL;
 }
 
-export async function getPanelUser(): Promise<PanelUser | null> {
+export async function getPanelUser({ reportFailures = false } = {}): Promise<PanelUser | null> {
   const token = (await cookies()).get(PANEL_SESSION_COOKIE)?.value;
   if (!token) return null;
 
@@ -41,7 +41,11 @@ export async function getPanelUser(): Promise<PanelUser | null> {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      if (reportFailures && response.status !== 401 && response.status !== 403)
+        throw new Error('No se pudo consultar la sesión.');
+      return null;
+    }
 
     const result = await response.json();
     const raw = result?.data ?? result;
@@ -59,7 +63,8 @@ export async function getPanelUser(): Promise<PanelUser | null> {
       rol: role,
       permisos,
     };
-  } catch {
+  } catch (error) {
+    if (reportFailures) throw error;
     return null;
   }
 }

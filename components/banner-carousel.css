@@ -1,0 +1,260 @@
+.billboard-carousel,
+.billboard {
+  position: relative;
+  width: 100%;
+}
+.billboard {
+  container-type: inline-size;
+  aspect-ratio: 4/1;
+  overflow: hidden;
+  background: #102846;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+}
+.billboard picture,
+.billboard picture img,
+.billboard::after,
+.billboard-link {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.billboard::after {
+  content: '';
+  background: rgb(0 0 0 / var(--shade));
+  pointer-events: none;
+}
+.billboard-link {
+  z-index: 1;
+}
+.billboard-area {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  inset: 9% 7% 15%;
+  pointer-events: none;
+  z-index: 2;
+  font-size: 1cqw;
+}
+.billboard-content {
+  flex: none;
+  width: 64%;
+  transform: scale(var(--fit, 1));
+}
+.billboard-content h1 {
+  text-transform: none;
+  letter-spacing: normal;
+  text-wrap: wrap;
+  margin: 0;
+  font: inherit;
+  font-family: Arial, sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.12;
+  text-shadow: 0 0.1em 0.45em #0004;
+}
+.billboard-content h1 span {
+  line-height: 1.12;
+}
+.billboard-buttons {
+  display: flex;
+  gap: 0.8em;
+  flex-wrap: wrap;
+}
+.billboard-content h1 + .billboard-buttons {
+  margin-top: 1.35em;
+}
+.billboard-buttons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  text-decoration: none;
+  font:
+    700 1.18em/1.2 Arial,
+    sans-serif;
+  padding: 0.86em 1.4em;
+  border-radius: 0.55em;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.billboard-buttons a:hover {
+  filter: brightness(1.1);
+}
+.billboard-empty {
+  color: #a5bdd8;
+  font-size: 14px;
+}
+.billboard-stack {
+  display: grid;
+  isolation: isolate;
+}
+.billboard-slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0s 800ms;
+}
+.billboard-slide[aria-hidden="false"] {
+  z-index: 1;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 800ms cubic-bezier(.35, 0, .15, 1);
+}
+.billboard-slide[aria-hidden="true"] picture {
+  transform: scale(1.035);
+  transition: transform 0s 800ms;
+}
+.billboard-slide[aria-hidden="false"] picture {
+  transition: transform 1.4s cubic-bezier(.22, 1, .36, 1);
+}
+.billboard-slide .billboard-area {
+  transition: opacity 280ms ease, translate 450ms ease;
+}
+.billboard-slide[aria-hidden="true"] .billboard-area {
+  opacity: 0;
+  translate: 0 8px;
+}
+.billboard-slide[aria-hidden="false"] .billboard-area {
+  transition: opacity 480ms ease 240ms, translate 650ms cubic-bezier(.22, 1, .36, 1) 180ms;
+}
+.billboard-controls {
+  position: absolute;
+  bottom: clamp(0px, .4vw, 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  max-width: 92%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  color: white;
+}
+.billboard-controls button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  width: 24px;
+  height: 32px;
+  outline-offset: -3px;
+  filter: drop-shadow(0 1px 2px #00173699);
+}
+.billboard-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 10px;
+  background: currentColor;
+  opacity: .6;
+  transition: width 450ms ease, opacity 300ms ease;
+}
+.billboard-dot[aria-current="true"]::before {
+  width: 23px;
+  opacity: 1;
+}
+.billboard-pause { opacity: .7; }
+.billboard-controls button:hover,
+.billboard-dot:hover::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .billboard-stack .billboard-slide,
+  .billboard-stack .billboard-slide picture,
+  .billboard-stack .billboard-slide .billboard-area,
+  .billboard-controls .billboard-dot::before { transition: none; }
+  .billboard-controls .billboard-pause { display: none; }
+}
+.billboard.tablet {
+  aspect-ratio: 3/1;
+}
+.billboard.tablet .billboard-area {
+  font-size: 1.32cqw;
+  bottom: 19%;
+}
+.billboard.tablet .billboard-content {
+  width: 80%;
+}
+.billboard.mobile {
+  aspect-ratio: 4/5;
+}
+.billboard.mobile .billboard-area {
+  font-size: 2.8cqw;
+}
+.billboard.mobile .billboard-content {
+  width: 100%;
+}
+@media (min-width: 701px) and (max-width: 1199px) {
+  .billboard.live {
+    aspect-ratio: 3/1;
+  }
+  .billboard.live .billboard-area {
+    font-size: 1.32cqw;
+    bottom: 19%;
+  }
+  .billboard.live .billboard-content {
+    width: 80%;
+  }
+}
+@media (max-width: 700px) {
+  .billboard.live {
+    aspect-ratio: 4/5;
+  }
+  .billboard.live .billboard-area {
+    font-size: 2.8cqw;
+  }
+  .billboard.live .billboard-content {
+    width: 100%;
+  }
+}
+.billboard-content p {
+  font: 1em/1.5 Arial, sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: white;
+  margin: 1em 0 0;
+}
+.billboard-content p + .billboard-buttons { margin-top: 1.25em; }
+.billboard-buttons a { gap: .5em; }
+.billboard-buttons .bn-custom-icon { width: 1.3em; height: 1.3em; flex: none; object-fit:contain; }
+.billboard-buttons svg { width: 1.3em; height: 1.3em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.billboard.classic::after {
+  background: linear-gradient(rgb(0 0 0 / var(--shade)),rgb(0 0 0 / var(--shade))),linear-gradient(90deg,#075dea,rgba(7,93,234,.96) 37%,rgba(7,93,234,.18) 67%,transparent);
+}
+.billboard .billboard-content h1 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  text-shadow: none;
+  letter-spacing: -.04em;
+  white-space: pre-line;
+  line-height: 1;
+}
+.billboard h1 span {line-height: 1; font-synthesis: weight;}
+.billboard .billboard-buttons a {
+  font: 600 .85em/1.2 var(--font-ui);
+  text-transform: uppercase;
+  padding: 1em 1.3em;
+}
+.billboard.classic.desktop .billboard-area {inset: 8% 11.6% 11%;font-size:.94cqw}
+.billboard.classic.desktop .billboard-content {width:40%}
+.billboard.classic.mobile .billboard-area {font-size:3.5cqw}
+.billboard.classic.mobile::after { background-color: rgb(0 29 89 / 45%); }
+.billboard.classic.mobile:has(source)::after { background: rgb(0 0 0 / var(--shade)); }
+.billboard.classic.mobile h1 {font-size:.7em}
+@media(min-width:1200px){
+  .billboard.classic.live .billboard-area {inset:8% 11.6% 11%;font-size:.94cqw}
+  .billboard.classic.live .billboard-content {width:40%}
+}
+@media(max-width:700px){
+  .billboard.classic.live::after { background-color: rgb(0 29 89 / 45%); }
+  .billboard.classic.live:has(source)::after { background: rgb(0 0 0 / var(--shade)); }
+  .billboard.classic.live .billboard-area {font-size:3.5cqw}
+  .billboard.classic.live h1 {font-size:.7em}
+}

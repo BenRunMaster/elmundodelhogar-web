@@ -1,0 +1,92 @@
+.branch-admin small {
+  display: block;
+  color: #a9bad0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.branch-admin .panel-category-name img {
+  object-fit: cover;
+  padding: 0;
+  width: 60px;
+  height: 48px;
+}
+.branch-admin .panel-category-table td:nth-child(3) {
+  white-space: nowrap;
+}
+.branch-admin .panel-catalog-pagination {
+  padding: 14px;
+}
+.branch-admin .panel-category-table {
+  min-width: 915px;
+}
+.branch-admin tbody tr:last-child:not(:first-child) .panel-product-menu {
+  top: auto;
+  bottom: calc(100% + 5px);
+}
+.branch-admin .panel-category-info-card h2 {
+  font-size: 17px;
+  color: #edf4ff;
+  margin: 0;
+}
+.branch-admin .panel-category-info-card textarea {
+  min-height: 105px;
+}
+.branch-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.branch-pair label {
+  display: grid;
+  gap: 8px;
+  color: #adbbce;
+  font-size: 13px;
+  font-weight: 750;
+  min-width: 0;
+}
+.branch-admin .branch-check,
+.branch-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.branch-admin .branch-check input {
+  width: 18px;
+  min-height: 18px;
+  accent-color: #3189eb;
+}
+.branch-admin input {
+  min-width: 0;
+  color-scheme: dark;
+}
+.branch-photo {
+  width: 100%;
+  height: 175px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #0b1524;
+}
+.branch-buttons,
+.branch-error {
+  grid-column: 1/-1;
+}
+.branch-buttons {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.branch-error {
+  color: #ffb0b0;
+}
+@media (max-width: 800px) {
+  .branch-admin .panel-category-editor-form {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .branch-pair {
+    grid-template-columns: 1fr;
+  }
+  .branch-buttons > * {
+    width: 100%;
+  }
+}

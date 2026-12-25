@@ -197,6 +197,24 @@ export function CatalogForm({ kind, entry, categories = [], brands = [], status 
     </div>;
   }
 
+  if (kind === 'marcas') {
+    return <div className="panel-catalog-page panel-category-editor-page panel-brand-editor-page">
+      <Link className="panel-catalog-back" href="/panel/marcas">← Volver a marcas</Link>
+      <div className="panel-page-heading panel-category-editor-heading">
+        <div><span>CATÁLOGO</span><h1>{entry ? 'Editar marca' : 'Nueva marca'}</h1><p>Completá la información de la marca.</p></div>
+        <div><Link className="panel-catalog-secondary" href="/panel/marcas">Cancelar</Link><button className="panel-catalog-primary" type="submit" form="brand-editor-form">Guardar marca</button></div>
+      </div>
+      <form action={saveCatalogAction} className="panel-category-editor-form panel-brand-editor-form" id="brand-editor-form">
+        <input type="hidden" name="kind" value="marcas"/>{entry?.documentId && <input type="hidden" name="documentId" value={entry.documentId}/>}
+        <section className="panel-category-editor-card panel-category-info-card">
+          <label>Nombre de la marca *<input required minLength={2} maxLength={160} name="nombre" defaultValue={entry?.nombre || ''} placeholder="Ej. Samsung"/></label>
+          <label>Descripción<textarea name="descripcion" rows={7} maxLength={2000} defaultValue={description} placeholder="Ej. Electrodomésticos, televisores y tecnología."/></label>
+          <div className="panel-category-active-setting"><h3>Estado</h3><label className="product-switch"><input type="checkbox" name="activo" defaultChecked={entry?.activo ?? true}/><i/><span><b>Marca activa</b><small>Las marcas activas estarán disponibles al registrar productos.</small></span></label></div>
+        </section>
+      </form>
+    </div>;
+  }
+
   return <div className="panel-catalog-page">
     <Link className="panel-catalog-back" href={`/panel/${kind}`}>← Volver a {kind}</Link>
     <div className="panel-page-heading"><span>CATÁLOGO</span><h1>{entry ? 'Editar' : 'Nueva'} {singular}</h1><p>Completá los datos del registro. El contenido nuevo se guardará como borrador.</p></div>

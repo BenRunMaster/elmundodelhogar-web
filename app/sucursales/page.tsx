@@ -1,3 +1,4 @@
+import { isGoogleMapsUrl } from '@/lib/google-maps';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { PublicFooter, PublicHeader } from '@/components/site-chrome';
@@ -18,6 +19,7 @@ function WhatsAppIcon() {
 }
 
 function directionsUrl(branch: Branch) {
+  if (isGoogleMapsUrl(branch.googleMapsUrl)) return branch.googleMapsUrl;
   const destination = [branch.direccion, branch.ciudad, 'El Salvador'].filter(Boolean).join(', ');
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
 }
@@ -26,7 +28,6 @@ async function BranchesContent() {
   const { business, branches } = await loadContactContent();
   const businessPhone = business?.whatsapp || business?.telefono || branches[0]?.telefono;
   const whatsappLink = whatsappUrl(businessPhone);
-  const locations = [...new Set(branches.map((branch) => branch.ciudad).filter(Boolean))];
   const explorerBranches: BranchExplorerItem[] = branches.map((branch, index) => {
     const phone = branch.telefono || businessPhone || '';
     const message = `Hola, quisiera consultar información de ${branch.nombre || `la sucursal ${index + 1}`}${branch.ciudad ? `, ${branch.ciudad}` : ''}.`;
@@ -37,7 +38,6 @@ async function BranchesContent() {
       city: branch.ciudad || 'El Salvador',
       address: branch.direccion || 'Dirección por confirmar',
       phone,
-      hours: [branch.diasAtencion, branch.horaApertura && branch.horaCierre ? `${branch.horaApertura.slice(0, 5)} – ${branch.horaCierre.slice(0, 5)}` : ''].filter(Boolean).join(' · '),
       image: imageUrl(branch.imagen),
       whatsappUrl: baseWhatsApp ? `${baseWhatsApp}?text=${encodeURIComponent(message)}` : null,
       directionsUrl: directionsUrl(branch),

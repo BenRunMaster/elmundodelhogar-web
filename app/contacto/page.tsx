@@ -4,8 +4,8 @@ import Image from 'next/image';
 import ContactForm from '@/components/contact-form';
 import BranchCarousel from '@/components/branch-carousel';
 import { PublicFooter, PublicHeader } from '@/components/site-chrome';
-import { imageUrl, loadContactContent, unwrap, whatsappUrl } from '@/lib/strapi';
-import { DEFAULT_SITE_CONTACT } from '@/lib/site-contact';
+import { imageUrl, loadContactContent, whatsappUrl } from '@/lib/strapi';
+import { DEFAULT_SITE_CONTACT, visibleNetworks } from '@/lib/site-contact';
 
 export const metadata: Metadata = {
   title: 'Contáctanos | El Mundo del Hogar',
@@ -44,27 +44,27 @@ function WhatsAppChatPreview({ businessName }: { businessName: string }) {
 }
 async function ContactPageContent() {
   const { business, branches } = await loadContactContent();
-  const whatsapp = business?.whatsapp || branches[0]?.telefono || DEFAULT_SITE_CONTACT.whatsapp;
+  const whatsapp = business?.whatsapp || DEFAULT_SITE_CONTACT.whatsapp;
   const waLink = whatsappUrl(whatsapp);
-  const phone = business?.telefono || branches[0]?.telefono || DEFAULT_SITE_CONTACT.phone;
-  const address = branches[0]?.direccion || business?.direccion || DEFAULT_SITE_CONTACT.address;
-  const city = branches[0]?.ciudad || DEFAULT_SITE_CONTACT.city;
-  const socialLinks = (business?.redesSociales || []).filter((item) => item.activo && item.url);
-  const social = socialLinks.length ? socialLinks : [{ nombre: DEFAULT_SITE_CONTACT.facebookName, url: DEFAULT_SITE_CONTACT.facebookUrl }];
-  const institutionalImage = imageUrl(unwrap(business?.imagenInstitucional));
-  const carouselItems = branches.slice(0, 5).map((branch) => ({ name: branch.nombre, city: branch.ciudad || 'El Salvador', image: imageUrl(branch.imagen) }));
+  const phone = business?.telefono || DEFAULT_SITE_CONTACT.phone;
+  const address = business?.direccion || DEFAULT_SITE_CONTACT.address;
+  const city = business?.ciudad || DEFAULT_SITE_CONTACT.city;
+  const social = visibleNetworks(business?.redesSociales);
+  const values = business?.valores?.length === 4 ? business.valores : DEFAULT_SITE_CONTACT.valores;
+  const icons = ['star', 'truck', 'heart', 'shield'] as const;
+  const carouselItems = branches.map((branch) => ({ name: branch.nombre || 'Sucursal', city: branch.ciudad || 'El Salvador', image: imageUrl(branch.imagen) }));
   return <>
     <PublicHeader business={business} active="contacto"/>
     <main className="contact-page">
-      <section className="contact-hero"><div className="contact-hero-inner"><div className="contact-hero-copy"><Kicker number="01">CONTACTO</Kicker><h1>Contáctanos</h1><p>Estamos para ayudarte. Puedes comunicarte con nosotros a través de nuestros canales de atención o enviarnos un mensaje.</p><div className="contact-hero-actions">{waLink && <a className="contact-wa-button" href={waLink} target="_blank" rel="noreferrer"><Icon kind="whatsapp"/> Escribir por WhatsApp</a>}<a className="contact-light-button" href="/sucursales"><Icon kind="pin"/> Ver sucursales</a></div></div><WhatsAppChatPreview businessName={business?.nombre || 'El Mundo del Hogar'}/></div></section>
-      <section className="contact-about"><div className="contact-about-inner"><div className="branch-collage"><BranchCarousel items={carouselItems}/></div><div className="about-copy"><Kicker number="02">CONÓCENOS</Kicker><h2>Sobre nosotros</h2><p className="about-lead">{business?.textoPrincipal || business?.descripcion || 'En El Mundo del Hogar nos dedicamos a ofrecer productos de calidad para tu hogar, con las mejores marcas, atención personalizada y precios accesibles.'}</p><p>{business?.textoSecundario || 'Trabajamos para acompañar a las familias salvadoreñas con soluciones para cada espacio del hogar, brindando atención cercana y personalizada.'}</p>{business?.eslogan && <strong className="business-slogan">◆ {business.eslogan}</strong>}</div>{institutionalImage && <div className="institutional-image" style={{ backgroundImage: `url("${institutionalImage}")` }} role="img" aria-label="Imagen institucional de El Mundo del Hogar"/>}</div></section>
-      <section className="values-section"><div className="container"><Kicker number="03">NUESTRO VALOR</Kicker><h2>Lo que nos hace diferentes</h2><p className="values-intro">Trabajamos cada día para brindarte una mejor experiencia de compra.</p><div className="value-grid"><article><div className="value-icon"><Icon kind="star"/></div><h3>Productos de calidad</h3><p>Las mejores marcas para tu hogar.</p></article><article><div className="value-icon"><Icon kind="truck"/></div><h3>Variedad en un solo lugar</h3><p>Electrodomésticos, muebles, tecnología y más.</p></article><article><div className="value-icon"><Icon kind="heart"/></div><h3>Atención personalizada</h3><p>Te acompañamos en cada paso de tu compra.</p></article><article><div className="value-icon"><Icon kind="shield"/></div><h3>Confianza y respaldo</h3><p>Comprometidos con tu satisfacción.</p></article></div></div></section>
+      <section className="contact-hero"><div className="contact-hero-inner"><div className="contact-hero-copy"><h1>Contáctanos</h1><Kicker number="01">TU PRÓXIMO GRAN CAMBIO EMPIEZA AQUÍ.</Kicker><p>{business?.descripcion || DEFAULT_SITE_CONTACT.descripcion}</p><div className="contact-hero-actions">{waLink && <a className="contact-wa-button" href={waLink} target="_blank" rel="noreferrer"><Icon kind="whatsapp"/> Escribir por WhatsApp</a>}<a className="contact-light-button" href="/sucursales"><Icon kind="pin"/> Ver sucursales</a></div></div><WhatsAppChatPreview businessName={business?.nombre || 'El Mundo del Hogar'}/></div></section>
+      <section className="contact-about"><div className="contact-about-inner"><div className="branch-collage"><BranchCarousel items={carouselItems}/></div><div className="about-copy"><Kicker number="02">CONÓCENOS</Kicker><h2>Sobre nosotros</h2><p className="about-lead">{business?.textoPrincipal || DEFAULT_SITE_CONTACT.textoPrincipal}</p><p>{business?.textoSecundario || DEFAULT_SITE_CONTACT.textoSecundario}</p></div></div></section>
+      <section className="values-section"><div className="container"><Kicker number="03">NUESTRO VALOR</Kicker><h2>Lo que nos hace diferentes</h2><p className="values-intro">Trabajamos cada día para brindarte una mejor experiencia de compra.</p><div className="value-grid">{values.map((item,index) => <article key={icons[index]}><div className="value-icon"><Icon kind={icons[index]}/></div><h3>{item.titulo}</h3><p>{item.descripcion}</p></article>)}</div></div></section>
       <section className="contact-details" id="canales"><div className="contact-details-inner"><div className="channels-column"><Kicker number="04">CONTÁCTANOS</Kicker><h2>Nuestros canales de atención</h2><p className="channels-intro">Elige la forma que prefieras para comunicarte con nosotros.</p><div className="channel-list">
         {waLink ? <a className="channel-item" href={waLink} target="_blank" rel="noreferrer"><span className="channel-icon green"><Icon kind="whatsapp"/></span><span><b>WhatsApp</b><small>{whatsapp}</small><em>La forma más rápida de consultar</em></span></a> : <div className="channel-item"><span className="channel-icon green"><Icon kind="whatsapp"/></span><span><b>WhatsApp</b><small>Información por confirmar</small></span></div>}
-        {phone ? <a className="channel-item" href={`tel:${phone.replace(/[^+\d]/g, '')}`}><span className="channel-icon"><Icon kind="phone"/></span><span><b>Teléfono</b><small>{phone}</small><em>{business?.horarioAtencion || DEFAULT_SITE_CONTACT.hours}</em></span></a> : <div className="channel-item"><span className="channel-icon"><Icon kind="phone"/></span><span><b>Teléfono</b><small>Información por confirmar</small></span></div>}
+        {phone ? <a className="channel-item" href={`tel:${phone.replace(/[^+\d]/g, '')}`}><span className="channel-icon"><Icon kind="phone"/></span><span><b>Teléfono</b><small>{phone}</small></span></a> : <div className="channel-item"><span className="channel-icon"><Icon kind="phone"/></span><span><b>Teléfono</b><small>Información por confirmar</small></span></div>}
         <a className="channel-item" href={`mailto:${business?.correoContacto || DEFAULT_SITE_CONTACT.email}`}><span className="channel-icon"><Icon kind="mail"/></span><span><b>Correo electrónico</b><small>{business?.correoContacto || DEFAULT_SITE_CONTACT.email}</small><em>Escríbenos cuando lo necesites</em></span></a>
-        {address && <div className="channel-item"><span className="channel-icon"><Icon kind="pin"/></span><span><b>{branches[0]?.nombre || 'Casa Matriz'}</b><small>{address}</small><em>{city}</em></span></div>}
-      </div><h3 className="social-heading">Redes sociales</h3><div className="contact-socials">{social.length ? social.map((item) => <a href={item.url} key={item.nombre} target="_blank" rel="noreferrer"><span className="social-network-icon" aria-hidden="true">↗</span>{item.nombre}</a>) : <span>Redes sociales por confirmar</span>}</div></div>
+        {address && <div className="channel-item"><span className="channel-icon"><Icon kind="pin"/></span><span><b>Casa Matriz</b><small>{address}</small><em>{city}</em></span></div>}
+      </div><h3 className="social-heading">Redes sociales</h3><div className="contact-socials">{social.length ? social.map((item) => <a href={item.url} key={item.url} target="_blank" rel="noreferrer"><span className="social-network-icon" aria-hidden="true">↗</span>{item.nombre}</a>) : <span>Redes sociales por confirmar</span>}</div></div>
       <div className="message-card" id="mensaje"><div className="message-card-line"/><h2>Envíanos un mensaje</h2><p>Completa el formulario y te contactaremos pronto.</p><ContactForm/></div></div></section>
     </main>
     <PublicFooter business={business}/>

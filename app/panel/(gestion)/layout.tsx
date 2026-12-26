@@ -1,3 +1,4 @@
+import { SessionMonitor } from '@/components/session-monitor';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { PanelShell } from '@/components/panel-shell';
@@ -13,7 +14,7 @@ export const instant = { unstable_disableDevValidation: true };
 async function ProtectedPanel({ children }: { children: ReactNode }) {
   const user = await getPanelUser();
   if (!user) redirect('/panel/login');
-  return <PanelShell user={user}>{children}</PanelShell>;
+  return <PanelShell user={user}><SessionMonitor/>{children}</PanelShell>;
 }
 
 export default function PanelLayout({ children }: { children: ReactNode }) {

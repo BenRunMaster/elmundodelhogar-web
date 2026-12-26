@@ -1,11 +1,10 @@
 import 'server-only';
 
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { getApiUrl, PANEL_SESSION_COOKIE, type PanelModule } from '@/lib/panel-auth';
+import { getApiUrl, panelToken, type PanelModule } from '@/lib/panel-auth';
 
 export async function panelRequest(path: string, init: RequestInit = {}) {
-  const token = (await cookies()).get(PANEL_SESSION_COOKIE)?.value;
+  const token = await panelToken();
   if (!token) redirect('/panel/login');
   const headers = new Headers(init.headers);
   headers.set('Authorization', `Bearer ${token}`);

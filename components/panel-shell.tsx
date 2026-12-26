@@ -1,5 +1,6 @@
 'use client';
 
+import {useRef, useEffect} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -48,6 +49,17 @@ const groups: { title?: string; items: { title: string; href: string; permission
 
 export function PanelShell({ user, children }: { user: PanelUser; children: React.ReactNode }) {
   const pathname = usePathname();
+  const account = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function close(event: PointerEvent) {
+      if (account.current && !account.current.contains(event.target as Node)) account.current.open = false;
+    }
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, []);
+  function closeAccount() {
+    if (account.current) account.current.open = false;
+  }
   return <div className="panel-shell">
     <aside className="panel-sidebar">
       <Link href="/panel" className="panel-brand panel-shell-brand" aria-label="El Mundo del Hogar"><Image src="/images/logo-horizontal-el-mundo-del-hogar-tipografia.png" alt="El Mundo del Hogar, el que mas barato vende" width={434} height={145} priority style={{ display: 'block', width: 'min(210px, 100%)', height: 'auto' }}/></Link>
@@ -61,7 +73,20 @@ export function PanelShell({ user, children }: { user: PanelUser; children: Reac
       <form action={logoutAction}><button className="panel-logout"><PanelIcon name="logout"/><span>Cerrar sesión</span></button></form>
     </aside>
     <div className="panel-main-column">
-      <header className="panel-topbar"><label className="panel-global-search"><PanelIcon name="search"/><input type="search" placeholder="Buscar en el panel (productos, promociones, etc.)" aria-label="Buscar en el panel" /></label><div className="panel-user-chip"><span className="panel-user-avatar">{user.nombre.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</span><span><b>{user.rol === 'panel-admin' ? 'Administrador' : 'Editor'}</b><small>{user.nombre}</small></span><PanelIcon name="chevron"/></div></header>
+      <header className="panel-topbar"><label className="panel-global-search"><PanelIcon name="search"/><input type="search" placeholder="Buscar en el panel (productos, promociones, etc.)" aria-label="Buscar en el panel" /></label>
+        <details ref={account} className="panel-account" onKeyDown={e=>{
+          if(e.key==='Escape'){closeAccount();account.current?.querySelector('summary')?.focus()}
+        }} onBlur={e=>{if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))closeAccount()}}>
+          <summary className="panel-user-chip" aria-label="Menú de mi cuenta"><span className="panel-user-avatar">{user.nombre.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</span><span><b>{user.superAdmin ? 'Superadministrador' : user.rol === 'panel-admin' ? 'Administrador' : 'Editor'}</b><small>{user.nombre}</small></span><PanelIcon name="chevron"/></summary>
+          <div className="panel-account-menu">
+            <Link href="/panel/perfil" onClick={closeAccount}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+              Cambiar contraseña
+            </Link>
+            <form action={logoutAction}><button><PanelIcon name="logout"/>Cerrar sesión</button></form>
+          </div>
+        </details>
+      </header>
       <main className="panel-content">{children}</main>
     </div>
   </div>;

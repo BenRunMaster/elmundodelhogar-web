@@ -1,3 +1,15 @@
+## Sesiones del panel
+
+Antes de iniciar la web, configurá `PANEL_SESSION_KEY` en el entorno del servidor. En desarrollo puede guardarse en `.env.local`, excluido de Git. Generá una clave de 32 bytes en Base64 por entorno con este comando.
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+```
+
+Conservá la misma clave en todas las instancias de la web y entre despliegues. Cambiarla invalida las sesiones abiertas. No la expongás en variables públicas. En producción se necesita HTTPS para la cookie segura.
+
+El panel renueva el acceso de Strapi un minuto antes del vencimiento. Sin «Recordarme» avisa tras 28 minutos de inactividad y cierra a los 30. Con «Recordarme» la sesión persiste hasta 14 días desde el inicio de sesión, incluso al cerrar el navegador. Cerrar sesión revoca la renovación del dispositivo actual.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

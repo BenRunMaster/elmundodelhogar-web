@@ -2,8 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { cookies } from 'next/headers';
-import { getApiUrl, PANEL_SESSION_COOKIE, type PanelModule } from '@/lib/panel-auth';
+import { getApiUrl, panelToken, type PanelModule } from '@/lib/panel-auth';
 import { requirePanelModule } from '@/lib/panel-api';
 
 type CatalogKind = 'productos' | 'categorias' | 'marcas';
@@ -12,7 +11,7 @@ const LABEL: Record<CatalogKind, string> = { productos: 'producto', categorias: 
 
 async function send(kind: CatalogKind, id: string, action: string, method = 'POST') {
   const user = await requirePanelModule(MODULE[kind]);
-  const token = (await cookies()).get(PANEL_SESSION_COOKIE)?.value;
+  const token = await panelToken();
   if (!token) redirect('/panel/login');
   const suffix = method === 'DELETE' ? '' : `/${action}`;
   const response = await fetch(`${getApiUrl()}/admin/${kind}/${encodeURIComponent(id)}${suffix}`, {
@@ -53,7 +52,7 @@ export async function setProductActiveAction(formData: FormData) {
   const activoValue = formData.get('activo');
   if (!id || !['true', 'false'].includes(String(activoValue))) throw new Error('Datos de producto inválidos.');
   await requirePanelModule('productos');
-  const token = (await cookies()).get(PANEL_SESSION_COOKIE)?.value;
+  const token = await panelToken();
   if (!token) redirect('/panel/login');
   const activo = activoValue === 'true';
   const response = await fetch(`${getApiUrl()}/admin/productos/${encodeURIComponent(id)}/activo`, {
@@ -180,7 +179,7 @@ export async function saveCatalogAction(formData: FormData) {
   const kind = String(formData.get('kind')) as CatalogKind;
   if (!Object.hasOwn(MODULE, kind)) throw new Error('Tipo de contenido inválido.');
   await requirePanelModule(MODULE[kind]);
-  const token = (await cookies()).get(PANEL_SESSION_COOKIE)?.value;
+  const token = await panelToken();
   if (!token) redirect('/panel/login');
 
   const id = String(formData.get('documentId') || '');
@@ -206,7 +205,7 @@ export async function saveProductCatalogAction(_previousState: ProductSaveState,
   const kind = String(formData.get('kind')) as CatalogKind;
   if (kind !== 'productos') return { attempt: Date.now(), ok: false, message: 'Formulario de producto inválido.' };
   await requirePanelModule(MODULE.productos);
-  const token = (await cookies()).get(PANEL_SESSION_COOKIE)?.value;
+  const token = await panelToken();
   if (!token) redirect('/panel/login');
 
   try {

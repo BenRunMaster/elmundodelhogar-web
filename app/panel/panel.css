@@ -521,14 +521,14 @@
 /* SweetAlert2 con la apariencia del panel */
 .swal2-container.swal2-backdrop-show { background:#050a13bf; backdrop-filter:blur(3px); }
 .swal2-popup.panel-swal-popup { width:min(430px,calc(100vw - 32px)); border:1px solid #2e425b; border-radius:16px; padding:30px 28px 24px; color:#e7effb; background:linear-gradient(150deg,#152337,#101a29); box-shadow:0 24px 70px #0009,inset 0 1px #ffffff08; }
-.swal2-title.panel-swal-title { padding:0; color:#eff5ff; font-family:Arial,Helvetica,sans-serif; font-size:21px; font-weight:750; }
+.swal2-title.panel-swal-title { padding:0; color:#eff5ff; font-family:Arial,Helvetica,sans-serif; font-size:21px; font-weight:400; }
 .swal2-html-container.panel-swal-content { margin:10px 0 0; color:#aebdd1; font-family:Arial,Helvetica,sans-serif; font-size:13px; line-height:1.55; }
-.swal2-confirm.panel-swal-confirm { min-height:40px; margin-top:21px; border:1px solid #388ce0; border-radius:8px; padding:0 22px; color:#fff; background:#176fd0; font-family:Arial,Helvetica,sans-serif; font-size:12px; font-weight:750; cursor:pointer; }
+.swal2-confirm.panel-swal-confirm { min-height:40px; margin-top:21px; border:1px solid #388ce0; border-radius:8px; padding:0 22px; color:#fff; background:#176fd0; font-family:Arial,Helvetica,sans-serif; font-size:12px; font-weight:400; cursor:pointer; }
 .swal2-confirm.panel-swal-confirm:hover { background:#2583e9; }
 .swal2-actions { gap:10px; }
-.swal2-confirm.panel-swal-danger-confirm { min-height:40px; border:1px solid #d94a57; border-radius:8px; padding:0 18px; color:#fff; background:#c93645; font:750 12px Arial,Helvetica,sans-serif; cursor:pointer; }
+.swal2-confirm.panel-swal-danger-confirm { min-height:40px; border:1px solid #d94a57; border-radius:8px; padding:0 18px; color:#fff; background:#c93645; font:400 12px Arial,Helvetica,sans-serif; cursor:pointer; }
 .swal2-confirm.panel-swal-danger-confirm:hover { background:#e34b59; }
-.swal2-cancel.panel-swal-cancel { min-height:40px; border:1px solid #40536c; border-radius:8px; padding:0 18px; color:#dbe6f5; background:#1b2a3d; font:700 12px Arial,Helvetica,sans-serif; cursor:pointer; }
+.swal2-cancel.panel-swal-cancel { min-height:40px; border:1px solid #40536c; border-radius:8px; padding:0 18px; color:#dbe6f5; background:#1b2a3d; font:400 12px Arial,Helvetica,sans-serif; cursor:pointer; }
 .swal2-cancel.panel-swal-cancel:hover { background:#293b53; }
 .swal2-icon.swal2-success { border-color:#328b5e; }
 .swal2-icon.swal2-success [class^="swal2-success-line"] { background-color:#62d494; }
@@ -564,3 +564,22 @@
 .panel-catalog-primary:disabled { opacity:.7; cursor:wait; }
 .swal2-icon.swal2-error { border-color:#d95c66; }
 .swal2-icon.swal2-error [class^="swal2-x-mark-line"] { background-color:#ff8b94; }
+
+.panel-account {position:relative;flex:none}
+.panel-account summary {list-style:none;cursor:pointer;border-radius:10px}
+.panel-account summary::-webkit-details-marker {display:none}
+.panel-account summary small{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel-account[open] summary>svg{transform:rotate(180deg)}
+.panel-account-menu{position:absolute;top:calc(100% + 12px);right:0;z-index:8;width:min(265px,calc(100vw - 32px));padding:7px;border-radius:12px;border:1px solid #30435d;background:#131f30;box-shadow:0 14px 36px #03081177}
+.panel-account-menu a,.panel-account-menu button{display:flex;align-items:center;gap:12px;padding:12px;width:100%;color:#e2edfa;background:none;border:0;border-radius:8px;font:400 14px Arial,sans-serif;text-decoration:none;cursor:pointer}
+.panel-account-menu svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.panel-account-menu a:hover{color:#8bc9ff;background:#1c3451}
+.panel-account-menu form{border-top:1px solid #30435d;margin-top:4px;padding-top:4px}
+.panel-account-menu button{color:#ffb1b1}
+.panel-account-menu button:hover{background:#402332}
+@media(max-width:760px){
+ .panel-topbar{position:relative;gap:10px}
+ .panel-global-search{min-width:0;flex:1}
+ .panel-account summary small{max-width:100px}
+}
+@media(max-width:480px){.panel-account summary span:nth-child(2){display:none}}

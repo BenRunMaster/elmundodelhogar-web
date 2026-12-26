@@ -1,0 +1,36 @@
+.profile-page {
+  max-width: 680px;
+  margin: auto;
+}
+.profile-page small {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #a1b6cf;
+  overflow-wrap: anywhere;
+}
+.profile-page [role='alert'] {
+  color: #ffabad;
+  font-size: 14px;
+}
+.profile-password {
+  position: relative;
+}
+.profile-page .profile-password input {
+  padding-right: 78px;
+}
+.profile-password button {
+  position: absolute;
+  inset: 5px 5px 5px auto;
+  cursor: pointer;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #8dc8ff;
+  background: none;
+  border: 0;
+}
+.profile-page .panel-catalog-form-actions {
+  flex-wrap: wrap;
+}
+.profile-page form > * {
+  min-width: 0;
+}

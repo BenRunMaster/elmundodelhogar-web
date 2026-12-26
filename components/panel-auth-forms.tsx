@@ -26,7 +26,7 @@ export function LoginForm({ restored = false }: { restored?: boolean }) {
     {restored && <p className="panel-alert panel-alert-success">Contrase&ntilde;a actualizada. Ya pod&eacute;s iniciar sesi&oacute;n.</p>}
     <label>Correo electr&oacute;nico<InputControl kind="mail"><input name="identifier" type="email" autoComplete="username" placeholder="tu@correo.com" required /></InputControl></label>
     <label>Contrase&ntilde;a<InputControl kind="lock"><span className="panel-password-field"><input name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Tu contraseña" required /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>{showPassword ? 'Ocultar' : 'Ver'}</button></span></InputControl></label>
-    <div className="panel-auth-options"><label className="panel-checkbox"><input type="checkbox" name="remember" /> Recordarme</label><Link href="/panel/recuperar-contrasena">&iquest;Olvidaste tu contrase&ntilde;a?</Link></div>
+    <div className="panel-auth-options"><label className="panel-checkbox"><input type="checkbox" name="remember" /> Recordarme 14 días</label><Link href="/panel/recuperar-contrasena">&iquest;Olvidaste tu contrase&ntilde;a?</Link></div>
     {state?.error && <p className="panel-alert panel-alert-error" role="alert">{state.error}</p>}
     <button className="panel-primary-button" disabled={pending}>{pending ? 'Ingresando...' : 'Iniciar sesi\u00f3n'}</button>
   </form>;
@@ -43,15 +43,16 @@ export function ForgotPasswordForm() {
   </form>;
 }
 
-export function ResetPasswordForm({ code }: { code: string }) {
+export function ResetPasswordForm({ code, invitation = false }: { code: string; invitation?: boolean }) {
   const [state, action, pending] = useActionState(resetPasswordAction, undefined);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   return <form action={action} className="panel-auth-form">
+    {invitation && <input type="hidden" name="invitation" value="1" />}
     <input type="hidden" name="code" value={code} />
     <label>Nueva contrase&ntilde;a<InputControl kind="lock"><span className="panel-password-field"><input name="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={12} required /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Ocultar contrase\u00f1a' : 'Mostrar contrase\u00f1a'} aria-pressed={showPassword}>{showPassword ? 'Ocultar' : 'Ver'}</button></span></InputControl></label>
     <label>Confirmar contrase&ntilde;a<InputControl kind="lock"><span className="panel-password-field"><input name="passwordConfirmation" type={showConfirmation ? 'text' : 'password'} autoComplete="new-password" minLength={12} required /><button type="button" onClick={() => setShowConfirmation((value) => !value)} aria-label={showConfirmation ? 'Ocultar contrase\u00f1a' : 'Mostrar contrase\u00f1a'} aria-pressed={showConfirmation}>{showConfirmation ? 'Ocultar' : 'Ver'}</button></span></InputControl></label>
     {state?.error && <p className="panel-alert panel-alert-error" role="alert">{state.error}</p>}
-    <button className="panel-primary-button" disabled={pending}>{pending ? 'Guardando...' : 'Restablecer contrase\u00f1a'}</button>
+    <button className="panel-primary-button" disabled={pending}>{pending ? 'Guardando...' : invitation ? 'Activar mi cuenta' : 'Restablecer contrase\u00f1a'}</button>
   </form>;
 }

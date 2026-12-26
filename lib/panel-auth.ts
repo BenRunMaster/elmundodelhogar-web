@@ -2,8 +2,14 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 
-export const PANEL_SESSION_COOKIE = 'emdh-panel-session';
-const API_URL = (process.env.STRAPI_API_URL || 'http://localhost:1337/api').replace(/\/$/, '');
+import { API_URL, COOKIE, readSession } from './panel-session';
+export async function currentSession() {
+  const session = readSession((await cookies()).get(COOKIE)?.value);
+  return session && Date.now() < session.deadline ? session : null;
+}
+export async function panelToken() {
+  return (await currentSession())?.access;
+}
 
 export type PanelModule =
   | 'productos'
@@ -19,13 +25,20 @@ export type PanelUser = {
   id: number;
   nombre: string;
   correo: string;
+  superAdmin: boolean;
   rol: 'panel-admin' | 'panel-editor';
   permisos: Record<PanelModule, boolean>;
 };
 
 const MODULES: PanelModule[] = [
-  'productos', 'categorias', 'marcas', 'promociones', 'banners',
-  'sucursales', 'informacionNegocio', 'usuarios',
+  'productos',
+  'categorias',
+  'marcas',
+  'promociones',
+  'banners',
+  'sucursales',
+  'informacionNegocio',
+  'usuarios',
 ];
 
 export function getApiUrl() {
@@ -33,7 +46,7 @@ export function getApiUrl() {
 }
 
 export async function getPanelUser({ reportFailures = false } = {}): Promise<PanelUser | null> {
-  const token = (await cookies()).get(PANEL_SESSION_COOKIE)?.value;
+  const token = await panelToken();
   if (!token) return null;
 
   try {
@@ -60,6 +73,7 @@ export async function getPanelUser({ reportFailures = false } = {}): Promise<Pan
       id: raw.id,
       nombre: raw.nombre,
       correo: raw.correo,
+      superAdmin: role === 'panel-admin' && raw.superAdmin === true,
       rol: role,
       permisos,
     };

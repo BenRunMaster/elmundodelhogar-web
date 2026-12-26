@@ -2,7 +2,8 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { getApiUrl, PANEL_SESSION_COOKIE } from '@/lib/panel-auth';
+import {getApiUrl} from '@/lib/panel-auth';
+import {COOKIE, credentials, newSession, readSession, revoke, sessionCookie} from '@/lib/panel-session';
 
 export type AuthFormState = { error?: string; success?: string } | undefined;
 
@@ -23,13 +24,8 @@ export async function loginAction(_state: AuthFormState, formData: FormData): Pr
       return { error: 'No pudimos iniciar sesión. Revisá tus credenciales o contactá al administrador.' };
     }
 
-    (await cookies()).set(PANEL_SESSION_COOKIE, result.jwt, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      ...(formData.get('remember') === 'on' ? { maxAge: 60 * 60 * 24 * 14 } : {}),
-    });
+    const session=newSession(credentials(response,result),formData.get('remember')==='on');
+    (await cookies()).set(sessionCookie(session));
   } catch {
     return { error: 'No fue posible conectar con el servidor. Intentá de nuevo.' };
   }
@@ -57,21 +53,23 @@ export async function forgotPasswordAction(_state: AuthFormState, formData: Form
 }
 
 export async function resetPasswordAction(_state: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const invitation = formData.get('invitation') === '1';
   const code = String(formData.get('code') || '');
   const password = String(formData.get('password') || '');
   const passwordConfirmation = String(formData.get('passwordConfirmation') || '');
   if (!code) return { error: 'El enlace no contiene un código válido. Solicitá uno nuevo.' };
   if (password.length < 12) return { error: 'La contraseña debe tener al menos 12 caracteres.' };
+  if (invitation && new TextEncoder().encode(password).length > 72) return { error: 'La contraseña supera los 72 bytes. Usá una más corta.' };
   if (password !== passwordConfirmation) return { error: 'Las contraseñas no coinciden.' };
 
   try {
-    const response = await fetch(`${getApiUrl()}/auth/reset-password`, {
+    const response = await fetch(`${getApiUrl()}/${invitation ? 'panel/aceptar-invitacion' : 'auth/reset-password'}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code, password, passwordConfirmation }),
       cache: 'no-store',
     });
-    if (!response.ok) return { error: 'El enlace venció o ya fue utilizado. Solicitá uno nuevo.' };
+    if (!response.ok) return { error: invitation ? 'La invitación venció o ya fue utilizada. Pedí otra al administrador.' : 'El enlace venció o ya fue utilizado. Solicitá uno nuevo.' };
   } catch {
     return { error: 'No fue posible conectar con el servidor. Intentá de nuevo.' };
   }
@@ -80,6 +78,9 @@ export async function resetPasswordAction(_state: AuthFormState, formData: FormD
 }
 
 export async function logoutAction() {
-  (await cookies()).delete(PANEL_SESSION_COOKIE);
+  const jar = await cookies();
+  const session=readSession(jar.get(COOKIE)?.value);
+  if(session)await revoke(session);
+  jar.delete(COOKIE);
   redirect('/panel/login');
 }
